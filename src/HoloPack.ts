@@ -781,11 +781,20 @@ export class HoloPack {
             <div class="win em-win" style="background: var(--win-bg);">
               <div class="em-win-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
               <div class="drop em-drop" aria-hidden="true"></div>
+              <div class="em-deep-shadow" aria-hidden="true">
+                <span class="em-deep-word">${this.escapeHtml(card.title)}</span>
+                <span class="em-deep-ipa">${this.escapeHtml(card.subtitle)}</span>
+              </div>
               <div class="pop em-pop">
                 <div class="em-word">${this.escapeHtml(card.title)}</div>
                 <div class="em-ipa">${this.escapeHtml(card.subtitle)}</div>
               </div>
-              <div class="em-crystal" aria-hidden="true"></div>
+              <div class="em-crystal" aria-hidden="true">
+                <span class="em-corner tl"></span>
+                <span class="em-corner tr"></span>
+                <span class="em-corner bl"></span>
+                <span class="em-corner br"></span>
+              </div>
             </div>
             <div class="em-meta">
               <p class="em-def">${this.escapeHtml(card.description)}</p>
