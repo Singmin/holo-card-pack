@@ -778,14 +778,14 @@ export class HoloPack {
               <span class="em-pos">${this.escapeHtml(card.badge)}</span>
               <span class="em-no">${this.escapeHtml(card.number)}</span>
             </div>
-              <div class="em-win-bg" style="background: var(--win-bg);">
-                <div class="em-win-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
-                <div class="drop em-drop" aria-hidden="true"></div>
-              </div>
+            <div class="win em-win" style="background: var(--win-bg);">
+              <div class="em-win-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
+              <div class="drop em-drop" aria-hidden="true"></div>
               <div class="pop em-pop">
-                ${this.render3DWord(card.title, 'em-word')}
+                <div class="em-word">${this.escapeHtml(card.title)}</div>
                 <div class="em-ipa">${this.escapeHtml(card.subtitle)}</div>
               </div>
+            </div>
             <div class="em-meta">
               <p class="em-def">${this.escapeHtml(card.description)}</p>
               ${exampleHtml('em-example')}
@@ -800,16 +800,14 @@ export class HoloPack {
       } else if (layout === 'plaque') {
         faceInner = `
           <div class="pl-frame" aria-hidden="true"></div>
-          <div class="face-clip" aria-hidden="true">
-            <div class="pl-motif">${this.renderEditorialMotif(card.motif)}</div>
-          </div>
+          <div class="pl-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
           <div class="pl-body">
             <div class="pl-top">
               <span class="pl-pos">${this.escapeHtml(card.badge)}</span>
               <span class="ed-no">${this.escapeHtml(card.number)}</span>
             </div>
             <div class="pl-hero">
-              ${this.render3DWord(card.title, 'pl-word')}
+              <div class="pl-word">${this.escapeHtml(card.title)}</div>
               <div class="pl-ipa">${this.escapeHtml(card.subtitle)}</div>
             </div>
             <div class="pl-divider" aria-hidden="true"></div>
@@ -1517,18 +1515,6 @@ export class HoloPack {
     this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
     this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
     this.applyRevealVars();
-  }
-
-  private render3DWord(text: string, cls: string): string {
-    const safe = this.escapeHtml(text);
-    return `<div class="${cls} w3d">
-      <span class="w3d-cast" aria-hidden="true">${safe}</span>
-      <span class="w3d-d1" aria-hidden="true">${safe}</span>
-      <span class="w3d-d2" aria-hidden="true">${safe}</span>
-      <span class="w3d-d3" aria-hidden="true">${safe}</span>
-      <span class="w3d-d4" aria-hidden="true">${safe}</span>
-      <span class="w3d-front">${safe}</span>
-    </div>`;
   }
 
   private renderEditorialMotif(motif: EditorialMotif = 'circle'): string {
