@@ -241,7 +241,7 @@ const DEFAULT_TIER_HEX: Record<TierKey, TierHex> = {
   n: { bg: '#efeee9', win: '#e2e0d7', ink: '#1a1a18' },
   r: { bg: '#e8eff8', win: '#d5e4f5', ink: '#162234' },
   sr: { bg: '#2d2169', win: '#6346ff', ink: '#f2f3ff' },
-  ssr: { bg: '#9e1f48', win: '#ff5277', ink: '#fff3ea' },
+  ssr: { bg: '#c81e2b', win: '#ff4747', ink: '#fff5f2' },
   gr: { bg: '#e3be58', win: '#7d5010', ink: '#2a1b05' },
   fa: { bg: '#f2ecfa', win: '#d8ecff', ink: '#1c2038' },
   ur: { bg: '#15182e', win: '#24294d', ink: '#ffffff' },
@@ -331,7 +331,7 @@ const swatchRow = document.createElement('div');
 swatchRow.className = 'tune-swatch-row';
 const jewelSwatches: Array<{ name: string; hex: TierHex }> = [
   { name: '炽焰橙金', hex: { bg: '#e85d24', win: '#ff9b42', ink: '#fff7ef' } },
-  { name: '玫红宝石', hex: { bg: '#9e1f48', win: '#ff5277', ink: '#fff3ea' } },
+  { name: '正红宝石', hex: { bg: '#c81e2b', win: '#ff4747', ink: '#fff5f2' } },
   { name: '翡翠绿', hex: { bg: '#0f6b56', win: '#34d399', ink: '#ecfdf5' } },
   { name: '霓虹洋红', hex: { bg: '#86198f', win: '#f472b6', ink: '#fdf4ff' } },
   { name: '电光紫蓝', hex: { bg: '#2d2169', win: '#6346ff', ink: '#f2f3ff' } },

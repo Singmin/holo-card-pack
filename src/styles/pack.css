@@ -1805,12 +1805,12 @@
 }
 
 .card.rarity-ssr :is(.em-word, .pl-word) {
-  color: #fff2e2;
+  color: #fff6f2;
   text-shadow:
-    0 -1px 0 rgb(255 255 255 / 0.6),
-    0 1px 0 #661932,
-    0 2px 0 #470e20,
-    0 3px 0 #2c0713,
+    0 -1px 0 rgb(255 255 255 / 0.65),
+    0 1px 0 #7a0e16,
+    0 2px 0 #52080d,
+    0 3px 0 #300407,
     0 8px 16px rgb(0 0 0 / 0.52);
 }
 
@@ -2039,8 +2039,8 @@
 /* SSR 传说 (5.5%): Rose-gold rim + warm champagne sunburst + harmonious prism */
 .card.rarity-ssr .face {
   box-shadow:
-    inset 0 0 0 1.5px rgb(255 210 165 / 0.42),
-    inset 0 0 18px rgb(244 114 148 / 0.14);
+    inset 0 0 0 1.5px rgb(255 215 170 / 0.48),
+    inset 0 0 20px rgb(255 82 72 / 0.22);
 }
 
 .card.rarity-ssr .sunburst {
