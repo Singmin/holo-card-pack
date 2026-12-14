@@ -1346,7 +1346,7 @@
   color: #f6f5f0;
   display: grid;
   place-items: center;
-  font: 700 4.8cqw / 1 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  font: 700 4.3cqw / 1 -apple-system, 'SF Pro Text', system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 
@@ -1456,7 +1456,7 @@
   border-radius: 999px;
   background: rgb(127 127 127 / 0.14);
   font: 700 3.7cqw / 1 system-ui, sans-serif;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
 }
 
 .card-embossed.rarity-holo .em-pos {
@@ -1820,7 +1820,7 @@
   background: var(--text);
   color: #f6f5f0;
   font: 700 3.7cqw / 1 system-ui, sans-serif;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
 }
 
 .card-plaque.rarity-holo .pl-pos {
