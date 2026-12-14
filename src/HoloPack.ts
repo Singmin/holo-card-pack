@@ -785,6 +785,7 @@ export class HoloPack {
                 <div class="em-word">${this.escapeHtml(card.title)}</div>
                 <div class="em-ipa">${this.escapeHtml(card.subtitle)}</div>
               </div>
+              <div class="em-crystal" aria-hidden="true"></div>
             </div>
             <div class="em-meta">
               <p class="em-def">${this.escapeHtml(card.description)}</p>
