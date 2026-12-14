@@ -1,6 +1,6 @@
 import { HoloPack } from './HoloPack';
 import { PACK_PRESETS, PACK_THEMES } from './presets';
-import type { PackState } from './types';
+import type { CardLayout, PackState } from './types';
 import './styles/pack.css';
 import './styles/demo.css';
 
@@ -24,6 +24,7 @@ const pack = new HoloPack(stageHost, {
   shineIntensity: 0.65,
   flipDuration: 1250,
   revealDuration: 1050,
+  cardLayout: 'embossed',
   onStateChange(state) {
     currentState = state;
     if (state !== 'revealed') hasFocus = false;
@@ -110,6 +111,39 @@ rightGroup.appendChild(tuneBtn);
 const tunePanel = document.createElement('div');
 tunePanel.className = 'tune-panel';
 
+// Card layout style switcher (works live on open cards)
+const styleRow = document.createElement('div');
+styleRow.className = 'tune-styles';
+const styleLabel = document.createElement('span');
+styleLabel.className = 'tune-label';
+styleLabel.textContent = 'Style';
+
+const styleGroup = document.createElement('div');
+styleGroup.className = 'tune-style-group';
+styleGroup.setAttribute('role', 'group');
+styleGroup.setAttribute('aria-label', 'Vocab card style');
+
+const styleOptions: Array<{ id: CardLayout; label: string }> = [
+  { id: 'embossed', label: '浮雕' },
+  { id: 'editorial', label: '极简' },
+  { id: 'plaque', label: '铭牌' },
+];
+const styleBtns = new Map<CardLayout, HTMLButtonElement>();
+styleOptions.forEach(({ id, label }) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tune-style-btn';
+  btn.textContent = label;
+  btn.classList.toggle('is-active', (pack.getCardLayout() ?? 'embossed') === id);
+  btn.addEventListener('click', () => {
+    pack.setCardLayout(id);
+    styleBtns.forEach((b, key) => b.classList.toggle('is-active', key === id));
+  });
+  styleBtns.set(id, btn);
+  styleGroup.appendChild(btn);
+});
+styleRow.append(styleLabel, styleGroup);
+
 // Shine intensity control
 const shineRow = document.createElement('label');
 shineRow.className = 'tune-row';
@@ -194,7 +228,7 @@ flipSlider.addEventListener('input', () => {
 });
 
 flipRow.append(flipLabel, flipSlider, flipVal);
-tunePanel.append(shineRow, popRow, flipRow);
+tunePanel.append(styleRow, shineRow, popRow, flipRow);
 
 let tuneOpen = true;
 tuneBtn.addEventListener('click', () => {

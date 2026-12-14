@@ -1,6 +1,6 @@
 export type CardRarity = 'common' | 'rare' | 'holo' | 'ultra';
 
-export type CardLayout = 'illustrated' | 'editorial';
+export type CardLayout = 'illustrated' | 'editorial' | 'embossed' | 'plaque';
 
 export type EditorialMotif = 'circle' | 'rings' | 'arc' | 'grid' | 'diamond';
 
@@ -22,6 +22,7 @@ export interface CardItem {
   badge: string;
   rarity: CardRarity;
   description: string;
+  example?: string;
   edgeColor: string;
   frameBg: string;
   textColor: string;
@@ -52,6 +53,8 @@ export interface HoloPackOptions {
   flipDuration?: number;
   /** Card rise & fan-out duration in ms (default 1050, clamped 400..2200). */
   revealDuration?: number;
+  /** Optional layout variant override for non-illustrated vocab cards. */
+  cardLayout?: CardLayout;
   onStateChange?: (state: PackState) => void;
   onCardSelect?: (card: CardItem | null) => void;
 }

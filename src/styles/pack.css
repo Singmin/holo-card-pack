@@ -1415,20 +1415,350 @@
   opacity: 0.45;
 }
 
+.ed-example {
+  margin: 0.5cqw 0 0;
+  font: italic 400 4cqw / 1.38 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  opacity: 0.62;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Variant 2: 3D Embossed Window Vocab Layout ---------- */
+.card-embossed .face {
+  box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.06);
+}
+
+.card-embossed.rarity-holo .face {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.em-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 6.5% 6.5% 5.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 3.4cqw;
+}
+
+.em-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+
+.em-pos {
+  padding: 1.5cqw 3.4cqw;
+  border-radius: 999px;
+  background: rgb(127 127 127 / 0.14);
+  font: 700 3.7cqw / 1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.card-embossed.rarity-holo .em-pos {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.em-no {
+  font: 500 4cqw / 1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.card-embossed .em-win {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: 100%;
+  height: 45%;
+  flex: 0 0 45%;
+  border-radius: 4.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 2px 7px rgb(0 0 0 / 0.2),
+    inset 0 -1px 2px rgb(255 255 255 / 0.36),
+    0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.card-embossed.rarity-holo .em-win {
+  box-shadow:
+    inset 0 2px 10px rgb(0 0 0 / 0.48),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.em-win-motif {
+  position: absolute;
+  inset: -10% -6%;
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.42);
+  pointer-events: none;
+}
+
+.card-embossed.rarity-holo .em-win-motif {
+  color: rgb(255 255 255 / 0.14);
+}
+
+.card-embossed.rarity-ultra .em-win-motif {
+  color: rgb(255 250 220 / 0.3);
+}
+
+.em-win-motif svg {
+  width: 78%;
+  height: 78%;
+}
+
+.card-embossed .em-drop {
+  left: 18%;
+  right: 18%;
+  bottom: 12%;
+  height: 14%;
+  opacity: 0.42;
+}
+
+.card-embossed .em-pop {
+  position: relative;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  width: 88%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.6cqw;
+  transform: translateZ(0.5px);
+  transition: transform 0.7s var(--spring);
+}
+
+.stage[data-state='revealed'] .card-embossed.is-flipped .em-pop {
+  transform: translateZ(calc(var(--cw) * 0.1));
+}
+
+.em-word,
+.pl-word {
+  font: 800 11.4cqw / 1.05 -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  letter-spacing: -0.028em;
+  text-align: center;
+  word-break: break-word;
+  text-shadow:
+    0 -1px 0 rgb(255 255 255 / 0.85),
+    0 1px 0 rgb(0 0 0 / 0.14),
+    0 2px 0 rgb(0 0 0 / 0.09),
+    0 5px 12px rgb(0 0 0 / 0.14);
+}
+
+.card.rarity-holo .em-word,
+.card.rarity-holo .pl-word {
+  color: #f7f8ff;
+  text-shadow:
+    0 -1px 0 rgb(255 255 255 / 0.55),
+    0 1px 0 rgb(22 25 60 / 0.9),
+    0 2px 0 rgb(14 16 42 / 0.88),
+    0 3px 0 rgb(8 10 26 / 0.82),
+    0 8px 18px rgb(0 0 0 / 0.56);
+}
+
+.card.rarity-ultra .em-word,
+.card.rarity-ultra .pl-word {
+  color: #fff9e0;
+  text-shadow:
+    0 -1px 0 rgb(255 255 255 / 0.9),
+    0 1px 0 #a36f17,
+    0 2px 0 #82540d,
+    0 3px 0 #633d06,
+    0 8px 16px rgb(45 24 0 / 0.52);
+}
+
+.em-ipa {
+  font: 500 4.5cqw / 1.1 system-ui, sans-serif;
+  opacity: 0.66;
+  text-align: center;
+}
+
+.card-embossed.rarity-holo .em-ipa,
+.card-embossed.rarity-ultra .em-ipa {
+  color: rgb(255 255 255 / 0.88);
+  opacity: 0.9;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+.em-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.2cqw;
+}
+
+.em-def {
+  margin: 0;
+  font: 600 4.8cqw / 1.38 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  opacity: 0.9;
+}
+
+.em-example {
+  margin: 0;
+  font: italic 400 4cqw / 1.4 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  opacity: 0.68;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Variant 3: Center Plaque Architectural Vocab Layout ---------- */
+.card-plaque .face {
+  box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.06);
+}
+
+.card-plaque.rarity-holo .face {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.pl-frame {
+  position: absolute;
+  inset: 4.5%;
+  border-radius: calc(var(--cw) * 0.036);
+  border: 1px solid currentColor;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.pl-motif {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: 74%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -56%);
+  color: rgb(255 255 255 / 0.48);
+  pointer-events: none;
+}
+
+.card-plaque.rarity-holo .pl-motif {
+  color: rgb(255 255 255 / 0.12);
+}
+
+.card-plaque.rarity-ultra .pl-motif {
+  color: rgb(255 252 236 / 0.34);
+}
+
+.pl-motif svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pl-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 9% 10% 8.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  transform-style: preserve-3d;
+}
+
+.pl-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pl-pos {
+  padding: 1.4cqw 3.4cqw;
+  border-radius: 999px;
+  background: var(--text);
+  color: #f6f5f0;
+  font: 700 3.7cqw / 1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.card-plaque.rarity-holo .pl-pos {
+  background: #f3f4fa;
+  color: #141833;
+}
+
+.pl-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6cqw;
+  transform: translateZ(0.5px);
+  transition: transform 0.7s var(--spring);
+}
+
+.stage[data-state='revealed'] .card-plaque.is-flipped .pl-hero {
+  transform: translateZ(calc(var(--cw) * 0.09));
+}
+
+.pl-ipa {
+  font: 500 4.6cqw / 1.1 system-ui, sans-serif;
+  opacity: 0.56;
+}
+
+.pl-divider {
+  width: 24%;
+  height: 1.5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.pl-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4cqw;
+}
+
+.pl-def {
+  margin: 0;
+  font: 600 4.8cqw / 1.38 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  opacity: 0.88;
+}
+
+.pl-example {
+  margin: 0;
+  font: italic 400 3.9cqw / 1.4 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  opacity: 0.64;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pl-meter {
+  margin-top: 2.4cqw;
+  justify-content: center;
+}
+
 /* Tiered material restraint for long-session vocab study */
-.card-editorial.rarity-common .holo {
+:is(.card-editorial, .card-embossed, .card-plaque).rarity-common .holo {
   display: none;
 }
 
-.card-editorial.rarity-common .glare {
+:is(.card-editorial, .card-embossed, .card-plaque).rarity-common .glare {
   opacity: calc((0.16 + var(--hyp) * 0.24) * var(--shine-power));
 }
 
-.card-editorial.rarity-common .glaze::before {
+:is(.card-editorial, .card-embossed, .card-plaque).rarity-common .glaze::before {
   opacity: calc((0.12 + var(--hyp) * 0.22) * var(--shine-power));
 }
 
-.card-editorial.rarity-rare .holo {
+:is(.card-editorial, .card-embossed, .card-plaque).rarity-rare .holo {
   opacity: calc((0.14 + var(--hyp) * 0.34) * var(--shine-power));
 }
 
@@ -1675,6 +2005,43 @@
   grid-template-columns: 40px 1fr 40px;
   align-items: center;
   gap: 8px;
+}
+
+.tune-styles {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.tune-style-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.08);
+}
+
+.tune-style-btn {
+  border: 0;
+  padding: 4px 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tune-style-btn:hover {
+  color: var(--ink);
+}
+
+.tune-style-btn.is-active {
+  background: var(--ink);
+  color: #f7f5f0;
 }
 
 .tune-label {

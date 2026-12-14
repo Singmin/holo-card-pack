@@ -3,6 +3,7 @@ import { PACK_PRESETS, PACK_THEMES } from './presets';
 import { PackSoundEngine } from './sound';
 import type {
   CardItem,
+  CardLayout,
   EditorialMotif,
   HoloPackOptions,
   PackPreset,
@@ -68,6 +69,7 @@ export class HoloPack {
   private shineIntensity: number;
   private flipDuration: number;
   private revealDuration: number;
+  private cardLayoutOverride: CardLayout | null;
   private embedded: boolean;
 
   // Spin / inspect angles
@@ -99,6 +101,7 @@ export class HoloPack {
     this.shineIntensity = Math.max(0, Math.min(1, options.shineIntensity ?? 0.65));
     this.flipDuration = Math.max(450, Math.min(2400, options.flipDuration ?? 1250));
     this.revealDuration = Math.max(400, Math.min(2200, options.revealDuration ?? 1050));
+    this.cardLayoutOverride = options.cardLayout ?? null;
 
     this.sound = new PackSoundEngine(!(options.soundEnabled ?? true));
     this.confetti = new ConfettiCanvas();
@@ -180,6 +183,24 @@ export class HoloPack {
   public setRevealDuration(ms: number): void {
     this.revealDuration = Math.max(400, Math.min(2200, Math.round(ms)));
     this.applyRevealVars();
+  }
+
+  public getCardLayout(): CardLayout | null {
+    return this.cardLayoutOverride;
+  }
+
+  public setCardLayout(layout: CardLayout | null): void {
+    this.cardLayoutOverride = layout;
+    if (!this.cardsFanEl) return;
+    this.renderCards();
+    if (this.state === 'revealed') {
+      this.cardsFanEl.querySelectorAll<HTMLElement>('.card').forEach((el) => {
+        el.classList.add('is-flipped', 'flip-done');
+        if (this.focusedCardId && el.dataset.cardId === this.focusedCardId) {
+          el.classList.add('is-focused');
+        }
+      });
+    }
   }
 
   public setTheme(themeId: string): void {
@@ -659,9 +680,11 @@ export class HoloPack {
 
     this.cardOrder.forEach((card, index) => {
       const offset = index - mid;
-      const isEditorial = card.layout === 'editorial';
+      const baseLayout: CardLayout = card.layout ?? 'illustrated';
+      const layout: CardLayout =
+        baseLayout === 'illustrated' ? 'illustrated' : (this.cardLayoutOverride ?? baseLayout);
       const el = document.createElement('article');
-      el.className = `card rarity-${card.rarity}${isEditorial ? ' card-editorial' : ''}`;
+      el.className = `card rarity-${card.rarity} card-${layout}`;
       el.dataset.cardId = card.id;
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
@@ -687,9 +710,59 @@ export class HoloPack {
         { length: 5 },
         (_, i) => `<span class="ed-seg${i < mastery ? ' is-on' : ''}"></span>`
       ).join('');
+      const exampleHtml = (cls: string) =>
+        card.example ? `<p class="${cls}">${this.escapeHtml(card.example)}</p>` : '';
 
-      const faceInner = isEditorial
-        ? `
+      let faceInner: string;
+      if (layout === 'embossed') {
+        faceInner = `
+          <div class="em-body">
+            <div class="em-top">
+              <span class="em-pos">${this.escapeHtml(card.badge)}</span>
+              <span class="em-no">${this.escapeHtml(card.number)}</span>
+            </div>
+            <div class="win em-win" style="background: var(--win-bg);">
+              <div class="em-win-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
+              <div class="drop em-drop" aria-hidden="true"></div>
+              <div class="pop em-pop">
+                <div class="em-word">${this.escapeHtml(card.title)}</div>
+                <div class="em-ipa">${this.escapeHtml(card.subtitle)}</div>
+              </div>
+            </div>
+            <div class="em-meta">
+              <p class="em-def">${this.escapeHtml(card.description)}</p>
+              ${exampleHtml('em-example')}
+              <div class="rule" aria-hidden="true"></div>
+              <div class="ed-foot">
+                <div class="ed-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
+                <span class="rar">${RARITY_LABELS[card.rarity]}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (layout === 'plaque') {
+        faceInner = `
+          <div class="pl-frame" aria-hidden="true"></div>
+          <div class="pl-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
+          <div class="pl-body">
+            <div class="pl-top">
+              <span class="pl-pos">${this.escapeHtml(card.badge)}</span>
+              <span class="ed-no">${this.escapeHtml(card.number)}</span>
+            </div>
+            <div class="pl-hero">
+              <div class="pl-word">${this.escapeHtml(card.title)}</div>
+              <div class="pl-ipa">${this.escapeHtml(card.subtitle)}</div>
+            </div>
+            <div class="pl-divider" aria-hidden="true"></div>
+            <div class="pl-bottom">
+              <p class="pl-def">${this.escapeHtml(card.description)}</p>
+              ${exampleHtml('pl-example')}
+              <div class="ed-meter pl-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (layout === 'editorial') {
+        faceInner = `
           <div class="ed-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
           <div class="ed-body">
             <div class="ed-head">
@@ -699,14 +772,16 @@ export class HoloPack {
               <div class="ed-word">${this.escapeHtml(card.title)}</div>
               <div class="ed-ipa">${this.escapeHtml(card.subtitle)}</div>
               <p class="ed-def">${this.escapeHtml(card.description)}</p>
+              ${exampleHtml('ed-example')}
             </div>
             <div class="ed-foot">
               <div class="ed-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
               <span class="ed-no">${this.escapeHtml(card.number)}</span>
             </div>
           </div>
-        `
-        : `
+        `;
+      } else {
+        faceInner = `
           <div class="win" style="background: var(--win-bg);">
             <div class="drop" aria-hidden="true"></div>
             <div class="pop">${card.artworkSvg ?? ''}</div>
@@ -725,6 +800,7 @@ export class HoloPack {
             </div>
           </div>
         `;
+      }
 
       el.innerHTML = `
         <div class="card-rotator">
