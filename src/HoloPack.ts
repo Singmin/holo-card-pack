@@ -20,6 +20,13 @@ const RARITY_LABELS: Record<CardItem['rarity'], string> = {
   rare: '◆ Rare',
   holo: '◆◆ Holo rare',
   ultra: '★ Ultra rare',
+  n: 'N · 普通',
+  r: 'R · 稀有',
+  sr: 'SR · 史诗',
+  ssr: 'SSR · 传说',
+  gr: 'GR · 金卡',
+  fa: 'FA · 彩绘',
+  ur: '★ UR · 神话',
 };
 
 interface TearPoint {
@@ -474,6 +481,13 @@ export class HoloPack {
     const peekStack = document.createElement('div');
     peekStack.className = 'peek-stack';
     const rarityRank: Record<CardItem['rarity'], number> = {
+      ur: 7,
+      fa: 6,
+      gr: 5,
+      ssr: 4,
+      sr: 3,
+      r: 2,
+      n: 1,
       ultra: 4,
       holo: 3,
       rare: 2,
@@ -677,6 +691,8 @@ export class HoloPack {
     this.cardsFanEl.querySelectorAll('.card').forEach((el) => el.remove());
     const total = this.cardOrder.length;
     const mid = (total - 1) / 2;
+    this.cardsFanEl.style.setProperty('--fan-step-x', total > 5 ? '0.50' : '0.69');
+    this.cardsFanEl.style.setProperty('--fan-scale', total > 5 ? '0.67' : '0.74');
 
     this.cardOrder.forEach((card, index) => {
       const offset = index - mid;
@@ -758,6 +774,7 @@ export class HoloPack {
               <p class="pl-def">${this.escapeHtml(card.description)}</p>
               ${exampleHtml('pl-example')}
               <div class="ed-meter pl-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
+              <span class="ed-tier pl-tier">${RARITY_LABELS[card.rarity]}</span>
             </div>
           </div>
         `;
@@ -767,6 +784,7 @@ export class HoloPack {
           <div class="ed-body">
             <div class="ed-head">
               <span class="ed-badge">${this.escapeHtml(card.badge)}</span>
+              <span class="ed-tier">${RARITY_LABELS[card.rarity]}</span>
             </div>
             <div class="ed-main">
               <div class="ed-word">${this.escapeHtml(card.title)}</div>
@@ -1487,6 +1505,22 @@ export class HoloPack {
         return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
           <path d="M108 14 C112 14 119 52 126 59 C133 66 168 70 168 74 C168 78 133 82 126 89 C119 96 112 134 108 134 C104 134 97 96 90 89 C83 82 48 78 48 74 C48 70 83 66 90 59 C97 52 104 14 108 14 Z" fill="currentColor" opacity="0.88"/>
           <circle cx="108" cy="74" r="54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+        </svg>`;
+      case 'aurora':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 112 Q48 44 96 78 T180 34 V142 Q128 96 76 126 T0 150 Z" fill="currentColor" opacity="0.55"/>
+          <path d="M0 78 Q56 18 112 58 T180 12 V88 Q120 44 68 88 T0 108 Z" fill="currentColor" opacity="0.4"/>
+          <circle cx="136" cy="48" r="22" fill="currentColor" opacity="0.65"/>
+          <circle cx="52" cy="118" r="14" fill="currentColor" opacity="0.5"/>
+        </svg>`;
+      case 'celestial':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="96" cy="76" r="64" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.62"/>
+          <circle cx="96" cy="76" r="44" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.72"/>
+          <ellipse cx="96" cy="76" rx="68" ry="20" transform="rotate(-24 96 76)" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.58"/>
+          <path d="M96 18 L103 66 L154 76 L103 86 L96 134 L89 86 L38 76 L89 66 Z" fill="currentColor" opacity="0.9"/>
+          <circle cx="144" cy="34" r="3" fill="currentColor"/>
+          <circle cx="46" cy="118" r="2.4" fill="currentColor"/>
         </svg>`;
       case 'circle':
       default:

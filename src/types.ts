@@ -1,8 +1,26 @@
-export type CardRarity = 'common' | 'rare' | 'holo' | 'ultra';
+export type CardRarity =
+  | 'common'
+  | 'rare'
+  | 'holo'
+  | 'ultra'
+  | 'n'
+  | 'r'
+  | 'sr'
+  | 'ssr'
+  | 'gr'
+  | 'fa'
+  | 'ur';
 
 export type CardLayout = 'illustrated' | 'editorial' | 'embossed' | 'plaque';
 
-export type EditorialMotif = 'circle' | 'rings' | 'arc' | 'grid' | 'diamond';
+export type EditorialMotif =
+  | 'circle'
+  | 'rings'
+  | 'arc'
+  | 'grid'
+  | 'diamond'
+  | 'aurora'
+  | 'celestial';
 
 export type PackState = 'sealed' | 'tearing' | 'burst' | 'revealed';
 

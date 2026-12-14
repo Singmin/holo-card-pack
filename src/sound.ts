@@ -132,7 +132,7 @@ export class PackSoundEngine {
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const scale = [392.0, 440.0, 523.25, 587.33, 659.25];
+    const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
     const baseFreq = scale[index % scale.length];
 
     const osc = ctx.createOscillator();
@@ -150,7 +150,16 @@ export class PackSoundEngine {
     osc.start(now);
     osc.stop(now + 0.3);
 
-    if (rarity === 'ultra' || rarity === 'holo') {
+    const hasShimmer =
+      rarity === 'holo' ||
+      rarity === 'ultra' ||
+      rarity === 'sr' ||
+      rarity === 'ssr' ||
+      rarity === 'gr' ||
+      rarity === 'fa' ||
+      rarity === 'ur';
+
+    if (hasShimmer) {
       const harmonic = ctx.createOscillator();
       const hGain = ctx.createGain();
       harmonic.type = 'sine';
@@ -163,6 +172,21 @@ export class PackSoundEngine {
       hGain.connect(ctx.destination);
       harmonic.start(now + 0.025);
       harmonic.stop(now + 0.38);
+    }
+
+    if (rarity === 'gr' || rarity === 'fa' || rarity === 'ur') {
+      const bell = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      bell.type = 'triangle';
+      bell.frequency.setValueAtTime(baseFreq * 2.5, now + 0.05);
+      bGain.gain.setValueAtTime(0.001, now + 0.05);
+      bGain.gain.linearRampToValueAtTime(0.024, now + 0.07);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
+
+      bell.connect(bGain);
+      bGain.connect(ctx.destination);
+      bell.start(now + 0.05);
+      bell.stop(now + 0.46);
     }
   }
 
