@@ -1814,175 +1814,50 @@
     0 8px 16px rgb(0 0 0 / 0.52);
 }
 
-:is(.card.rarity-ultra, .card.rarity-gr) :is(.em-word, .pl-word) {
-  color: #fff9df;
+.card.rarity-ultra :is(.em-word, .pl-word),
+.card-embossed.rarity-gr .em-word {
+  color: #fff6d1;
   text-shadow:
-    0 -1px 0 rgb(255 255 255 / 0.92),
-    0 1px 0 #a36f17,
-    0 2px 0 #82540d,
-    0 3px 0 #633d06,
-    0 8px 16px rgb(45 24 0 / 0.52);
+    0 -1px 0 rgb(255 255 255 / 0.88),
+    0 1px 0 #704808,
+    0 2px 0 #4f3104,
+    0 3px 0 #331e02,
+    0 8px 16px rgb(28 15 0 / 0.52);
+}
+
+.card-plaque.rarity-gr .pl-word {
+  color: #2a1b05;
+  text-shadow:
+    0 -1px 0 rgb(255 250 220 / 0.85),
+    0 1px 0 rgb(115 78 12 / 0.28),
+    0 2px 0 rgb(95 62 8 / 0.16),
+    0 5px 12px rgb(60 36 0 / 0.2);
+}
+
+.card-embossed.rarity-gr .em-ipa {
+  color: rgb(255 245 204 / 0.88);
+  opacity: 0.92;
+  text-shadow: 0 1px 3px rgb(28 15 0 / 0.45);
 }
 
 .card.rarity-fa :is(.em-word, .pl-word) {
-  color: #1a1b3a;
+  color: #1c2038;
   text-shadow:
     0 -1px 0 rgb(255 255 255 / 0.95),
     0 1px 0 rgb(255 255 255 / 0.8),
-    0 2px 0 rgb(90 98 175 / 0.25),
-    0 6px 16px rgb(35 28 90 / 0.22);
+    0 2px 0 rgb(90 98 175 / 0.22),
+    0 6px 16px rgb(35 28 90 / 0.18);
 }
 
 .card.rarity-ur :is(.em-word, .pl-word) {
   color: #ffffff;
   text-shadow:
     0 -1px 0 rgb(255 255 255 / 0.9),
-    0 1px 0 #312e81,
-    0 2px 0 #1e1b4b,
-    0 3px 0 #0f0d2b,
-    0 0 18px rgb(167 139 250 / 0.55),
-    0 0 30px rgb(56 189 248 / 0.35);
-}
-
-/* N 普通 (50%): Calm matte cotton paper */
-:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .holo {
-  display: none;
-}
-
-:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .glare {
-  opacity: calc((0.14 + var(--hyp) * 0.2) * var(--shine-power));
-}
-
-:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .glaze::before {
-  opacity: calc((0.1 + var(--hyp) * 0.18) * var(--shine-power));
-}
-
-/* R 稀有 (28%): Satin silver pearl sheen */
-:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-rare, .rarity-r) .holo {
-  filter: brightness(0.92) contrast(1.1) saturate(0.42);
-  opacity: calc((0.14 + var(--hyp) * 0.3) * var(--shine-power));
-}
-
-/* SR 史诗 (13%): Amethyst starfoil shimmer */
-.card.rarity-sr .holo {
-  opacity: calc((0.3 + var(--hyp) * 0.48) * var(--shine-power));
-}
-
-/* SSR 传说 (5.5%): Rose-gold rim + warm sunburst + prism foil */
-.card.rarity-ssr .face {
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 208 148 / 0.48),
-    inset 0 0 18px rgb(255 120 150 / 0.18);
-}
-
-.card.rarity-ssr .sunburst {
-  display: block;
-  opacity: calc((0.2 + var(--hyp) * 0.36) * var(--shine-power));
-}
-
-.card.rarity-ssr .holo {
-  opacity: calc((0.36 + var(--hyp) * 0.55) * var(--shine-power));
-}
-
-/* GR 金卡 (1.8%): 24K brushed bullion metal grain + gold sunburst */
-.card.rarity-gr .face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.09) 0 1px,
-    transparent 1px 3px
-  );
-  mix-blend-mode: overlay;
-  opacity: 0.72;
-}
-
-.card.rarity-gr .face {
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 244 185 / 0.72),
-    inset 0 0 22px rgb(245 180 40 / 0.28);
-}
-
-.card.rarity-gr .sunburst {
-  display: block;
-  opacity: calc((0.32 + var(--hyp) * 0.48) * var(--shine-power));
-}
-
-.card.rarity-gr .holo {
-  filter: sepia(0.55) brightness(0.9) contrast(1.35) saturate(1.4);
-  opacity: calc((0.32 + var(--hyp) * 0.52) * var(--shine-power));
-}
-
-/* FA 彩绘卡 (1.2%): Full-art painterly opalescent aurora + frosted readability */
-.card.rarity-fa .face {
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 255 255 / 0.75),
-    inset 0 0 24px rgb(165 235 255 / 0.25);
-}
-
-.card.rarity-fa .ed-motif,
-.card.rarity-fa .em-win-motif,
-.card.rarity-fa .pl-motif {
-  color: rgb(255 255 255 / 0.55);
-}
-
-.card.rarity-fa .em-meta {
-  background: rgb(255 255 255 / 0.46);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border-radius: 3.6cqw;
-  padding: 2.8cqw 3.4cqw;
-}
-
-.card.rarity-fa .holo {
-  mix-blend-mode: screen;
-  filter: brightness(0.95) contrast(1.18) saturate(1.28);
-  opacity: calc((0.26 + var(--hyp) * 0.45) * var(--shine-power));
-}
-
-/* UR 神话 (0.5%): Obsidian cosmic prism + animated rainbow foil rim */
-.card.rarity-ur .face {
-  box-shadow:
-    inset 0 0 0 2px rgb(255 255 255 / 0.45),
-    inset 0 0 26px rgb(125 211 252 / 0.32);
-}
-
-.card.rarity-ur .face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 2.5px;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 4;
-  background: conic-gradient(
-    from calc(var(--px) * 3.6deg),
-    #ff7aa8,
-    #fde047,
-    #86efac,
-    #67e8f9,
-    #a78bfa,
-    #ff7aa8
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: calc(0.7 + var(--hyp) * 0.3);
-}
-
-.card.rarity-ur .sunburst {
-  display: block;
-  opacity: calc((0.36 + var(--hyp) * 0.52) * var(--shine-power));
-}
-
-.card.rarity-ur .holo {
-  background-size: 280% 280%, 18px 18px;
-  filter: brightness(0.88) contrast(1.55) saturate(1.55);
-  opacity: calc((0.46 + var(--hyp) * 0.54) * var(--shine-power));
+    0 1px 0 #26294a,
+    0 2px 0 #161830,
+    0 3px 0 #090a18,
+    0 0 16px rgb(167 139 250 / 0.42),
+    0 0 28px rgb(56 189 248 / 0.24);
 }
 
 /* ---------- Holographic Foil, Sunburst, Glare & Dual Studio Glaze ---------- */
@@ -2001,11 +1876,11 @@
   z-index: 1;
   background: repeating-conic-gradient(
     from calc(var(--px) * 1deg) at 50% 40%,
-    rgb(255 255 255 / 0.28) 0deg 7deg,
-    transparent 7deg 18deg
+    rgb(255 255 255 / 0.24) 0deg 6deg,
+    transparent 6deg 18deg
   );
   mix-blend-mode: overlay;
-  opacity: calc((0.28 + var(--hyp) * 0.45) * var(--shine-power));
+  opacity: calc((0.2 + var(--hyp) * 0.42) * var(--shine-power));
 }
 
 .card.rarity-ultra .sunburst {
@@ -2015,58 +1890,59 @@
 .holo {
   z-index: 2;
   background-image:
-    repeating-linear-gradient(
-      110deg,
-      #ff7aa8 0%,
-      #ffcf6b 5%,
-      #a8ff8a 10%,
-      #6be2ff 15%,
-      #9b8cff 20%,
-      #ff7aa8 25%
+    linear-gradient(
+      118deg,
+      transparent 16%,
+      rgb(255 158 196 / 0.55) 28%,
+      rgb(254 226 142 / 0.55) 39%,
+      rgb(167 243 208 / 0.55) 50%,
+      rgb(147 197 253 / 0.55) 61%,
+      rgb(196 181 253 / 0.55) 72%,
+      transparent 84%
     ),
-    radial-gradient(circle, rgb(255 255 255 / 0.85) 0.9px, transparent 1.3px);
-  background-size: 400% 400%, 24px 24px;
+    radial-gradient(circle, rgb(255 255 255 / 0.72) 0.75px, transparent 1.15px);
+  background-size: 320% 320%, 22px 22px;
   background-position:
     calc(var(--px) * 1%) calc(var(--py) * 1%),
     calc(var(--px) * 0.6%) calc(var(--py) * 0.6%);
-  mix-blend-mode: color-dodge;
-  filter: brightness(0.75) contrast(1.45) saturate(1.35);
+  mix-blend-mode: screen;
+  filter: brightness(0.96) contrast(1.12) saturate(1.08);
   opacity: 0;
 }
 
 .card.rarity-common .holo {
   inset: 4.3% 6% 39.7%;
   border-radius: 4cqw;
-  opacity: calc((0.16 + var(--hyp) * 0.38) * var(--shine-power));
+  opacity: calc((0.12 + var(--hyp) * 0.32) * var(--shine-power));
 }
 
 .card.rarity-rare .holo {
-  opacity: calc((0.28 + var(--hyp) * 0.52) * var(--shine-power));
+  opacity: calc((0.18 + var(--hyp) * 0.42) * var(--shine-power));
 }
 
 .card.rarity-holo .holo,
 .card.rarity-ultra .holo {
-  opacity: calc((0.36 + var(--hyp) * 0.6) * var(--shine-power));
+  opacity: calc((0.26 + var(--hyp) * 0.5) * var(--shine-power));
 }
 
 .glare {
   z-index: 2;
   background: radial-gradient(
     farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
-    rgb(255 255 255 / 0.78),
-    rgb(255 255 255 / 0.12) 38%,
-    rgb(0 0 0 / 0.28)
+    rgb(255 255 255 / 0.56) 0%,
+    rgb(255 255 255 / 0.14) 36%,
+    transparent 68%
   );
-  mix-blend-mode: overlay;
-  opacity: calc((0.35 + var(--hyp) * 0.45) * var(--shine-power));
+  mix-blend-mode: soft-light;
+  opacity: calc((0.28 + var(--hyp) * 0.45) * var(--shine-power));
 }
 
 .glaze {
   z-index: 3;
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.28),
-    inset 0 2px 1.5px rgb(255 255 255 / 0.8),
-    inset 0 -2px 4px rgb(0 0 0 / 0.18);
+    inset 0 2px 1.5px rgb(255 255 255 / 0.76),
+    inset 0 -2px 4px rgb(0 0 0 / 0.12);
   overflow: hidden;
 }
 
@@ -2077,16 +1953,185 @@
   background: linear-gradient(
     112deg,
     transparent 42%,
-    rgb(255 255 255 / 0.34) 44% 52%,
+    rgb(255 255 255 / 0.32) 44% 52%,
     transparent 52.5% 54%,
-    rgb(255 255 255 / 0.22) 54% 56.4%,
+    rgb(255 255 255 / 0.2) 54% 56.4%,
     transparent 58%
   );
   background-size: 220% 100%;
   background-position: calc((100 - var(--px)) * 1%) 0;
   -webkit-mask-image: linear-gradient(#000 30%, #0000 88%);
   mask-image: linear-gradient(#000 30%, #0000 88%);
-  opacity: calc((0.32 + var(--hyp) * 0.52) * var(--shine-power));
+  opacity: calc((0.26 + var(--hyp) * 0.48) * var(--shine-power));
+}
+
+/* ---------- 7-Tier Material & Foil Harmony Overrides ---------- */
+
+/* N 普通 (50%): Calm matte cotton paper */
+:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .holo {
+  display: none;
+}
+
+:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .glare {
+  opacity: calc((0.14 + var(--hyp) * 0.18) * var(--shine-power));
+}
+
+:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-common, .rarity-n) .glaze::before {
+  opacity: calc((0.08 + var(--hyp) * 0.14) * var(--shine-power));
+}
+
+/* R 稀有 (28%): Satin ice-silver pearl sheen (no rainbow noise) */
+:is(.card-editorial, .card-embossed, .card-plaque):is(.rarity-rare, .rarity-r) .holo {
+  background-image: linear-gradient(
+    115deg,
+    transparent 22%,
+    rgb(255 255 255 / 0.55) 45%,
+    rgb(186 224 255 / 0.45) 52%,
+    transparent 72%
+  );
+  background-size: 260% 260%;
+  opacity: calc((0.14 + var(--hyp) * 0.34) * var(--shine-power));
+}
+
+/* SR 史诗 (13%): Sapphire-violet starfoil shimmer */
+.card.rarity-sr .holo {
+  background-image:
+    linear-gradient(
+      118deg,
+      transparent 18%,
+      rgb(147 197 253 / 0.52) 34%,
+      rgb(196 181 253 / 0.58) 50%,
+      rgb(240 171 252 / 0.45) 64%,
+      transparent 82%
+    ),
+    radial-gradient(circle, rgb(255 255 255 / 0.72) 0.75px, transparent 1.15px);
+  background-size: 300% 300%, 22px 22px;
+  opacity: calc((0.14 + var(--hyp) * 0.38) * var(--shine-power));
+}
+
+/* SSR 传说 (5.5%): Rose-gold rim + warm champagne sunburst + harmonious prism */
+.card.rarity-ssr .face {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 210 165 / 0.42),
+    inset 0 0 18px rgb(244 114 148 / 0.14);
+}
+
+.card.rarity-ssr .sunburst {
+  display: block;
+  opacity: calc((0.14 + var(--hyp) * 0.28) * var(--shine-power));
+}
+
+.card.rarity-ssr .holo {
+  background-image:
+    linear-gradient(
+      118deg,
+      transparent 18%,
+      rgb(253 230 138 / 0.55) 34%,
+      rgb(253 164 175 / 0.55) 50%,
+      rgb(255 241 214 / 0.52) 66%,
+      transparent 82%
+    ),
+    radial-gradient(circle, rgb(255 246 225 / 0.72) 0.75px, transparent 1.15px);
+  background-size: 300% 300%, 22px 22px;
+  opacity: calc((0.16 + var(--hyp) * 0.4) * var(--shine-power));
+}
+
+/* GR 金卡 (1.8%): 24K brushed bullion gold + pure champagne-gold sheen */
+.card.rarity-gr .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.08) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.45;
+}
+
+.card.rarity-gr .face {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 244 185 / 0.68),
+    inset 0 0 20px rgb(235 170 40 / 0.2);
+}
+
+.card.rarity-gr .sunburst {
+  display: block;
+  opacity: calc((0.22 + var(--hyp) * 0.36) * var(--shine-power));
+}
+
+.card.rarity-gr .holo {
+  background-image: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgb(255 248 214 / 0.62) 38%,
+    rgb(253 224 71 / 0.48) 50%,
+    rgb(251 191 36 / 0.42) 64%,
+    transparent 82%
+  );
+  background-size: 280% 280%;
+  opacity: calc((0.16 + var(--hyp) * 0.38) * var(--shine-power));
+}
+
+/* FA 彩绘卡 (1.2%): Clean full-art pearl-silk canvas + delicate opalescent sheen */
+.card.rarity-fa .face {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.72),
+    inset 0 0 20px rgb(195 225 255 / 0.22);
+}
+
+.card.rarity-fa .ed-motif,
+.card.rarity-fa .em-win-motif,
+.card.rarity-fa .pl-motif {
+  color: rgb(255 255 255 / 0.58);
+}
+
+.card.rarity-fa .holo {
+  opacity: calc((0.14 + var(--hyp) * 0.34) * var(--shine-power));
+}
+
+/* UR 神话 (0.5%): True obsidian cosmic prism + crisp rainbow foil rim */
+.card.rarity-ur .face {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.36),
+    inset 0 0 22px rgb(125 211 252 / 0.18);
+}
+
+.card.rarity-ur .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  background: conic-gradient(
+    from calc(var(--px) * 3.6deg),
+    #ff7aa8,
+    #fde047,
+    #86efac,
+    #67e8f9,
+    #a78bfa,
+    #ff7aa8
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: calc(0.65 + var(--hyp) * 0.35);
+}
+
+.card.rarity-ur .sunburst {
+  display: block;
+  opacity: calc((0.16 + var(--hyp) * 0.36) * var(--shine-power));
+}
+
+.card.rarity-ur .holo {
+  background-size: 260% 260%, 18px 18px;
+  opacity: calc((0.12 + var(--hyp) * 0.44) * var(--shine-power));
 }
 
 /* ---------- Restrained Studio HUD ---------- */
