@@ -59,6 +59,7 @@ export class HoloPack {
   private dragMoved = false;
   private isAutoTearing = false;
   private shineIntensity: number;
+  private flipDuration: number;
   private embedded: boolean;
 
   // Spin / inspect angles
@@ -88,6 +89,7 @@ export class HoloPack {
       PACK_PRESETS[0];
     this.embedded = Boolean(options.embedded);
     this.shineIntensity = Math.max(0, Math.min(1, options.shineIntensity ?? 0.65));
+    this.flipDuration = Math.max(450, Math.min(2400, options.flipDuration ?? 1250));
 
     this.sound = new PackSoundEngine(!(options.soundEnabled ?? true));
     this.confetti = new ConfettiCanvas();
@@ -147,6 +149,18 @@ export class HoloPack {
     this.shineIntensity = Math.max(0, Math.min(1, value));
     if (this.stageEl) {
       this.stageEl.style.setProperty('--shine-power', this.shineIntensity.toFixed(2));
+    }
+  }
+
+  public getFlipDuration(): number {
+    return this.flipDuration;
+  }
+
+  public setFlipDuration(ms: number): void {
+    this.flipDuration = Math.max(450, Math.min(2400, Math.round(ms)));
+    if (this.stageEl) {
+      this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
+      this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
     }
   }
 
@@ -634,10 +648,11 @@ export class HoloPack {
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `${card.title} (${RARITY_LABELS[card.rarity]})`);
 
+      const flipStep = Math.round(this.flipDuration * 0.14);
       el.style.setProperty('--card-i', String(index));
       el.style.setProperty('--fan-offset', String(offset));
       el.style.setProperty('--pop-order', String(index));
-      el.style.setProperty('--flip-delay', `${index * 85}ms`);
+      el.style.setProperty('--flip-delay', `${index * flipStep}ms`);
       el.style.setProperty('--edge', card.edgeColor);
       el.style.setProperty('--face-bg', card.frameBg);
       el.style.setProperty('--text', card.textColor);
@@ -988,9 +1003,10 @@ export class HoloPack {
       if (isMatch || wasMatch) {
         el.classList.remove('is-tilting');
         el.classList.add('is-focus-spinning');
+        const spinMs = Math.round(this.flipDuration * 1.2) + 40;
         const spinTimer = window.setTimeout(() => {
           el.classList.remove('is-focus-spinning');
-        }, 900);
+        }, spinMs);
         this.timers.push(spinTimer);
       }
     });
@@ -1275,19 +1291,20 @@ export class HoloPack {
       this.setState('revealed');
 
       const flipTimer = window.setTimeout(() => {
+        const flipStep = Math.round(this.flipDuration * 0.14);
         const cardEls = this.cardsFanEl.querySelectorAll<HTMLElement>('.card');
         cardEls.forEach((el) => el.classList.add('is-flipped'));
 
         this.cardOrder.forEach((card, idx) => {
           const popTimer = window.setTimeout(() => {
             this.sound.playCardPop(idx, card.rarity);
-          }, idx * 85);
+          }, idx * flipStep);
           this.timers.push(popTimer);
         });
 
         const flipDoneTimer = window.setTimeout(() => {
           cardEls.forEach((el) => el.classList.add('flip-done'));
-        }, this.cardOrder.length * 85 + 800);
+        }, this.cardOrder.length * flipStep + this.flipDuration + 60);
         this.timers.push(flipDoneTimer);
       }, 140);
       this.timers.push(flipTimer);
@@ -1301,6 +1318,8 @@ export class HoloPack {
     this.stageEl.style.setProperty('--pack', this.theme.packColor);
     this.stageEl.style.setProperty('--pack-accent', this.theme.accentColor);
     this.stageEl.style.setProperty('--shine-power', this.shineIntensity.toFixed(2));
+    this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
+    this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
   }
 
   private escapeHtml(raw: string): string {

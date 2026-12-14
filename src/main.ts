@@ -22,6 +22,7 @@ const pack = new HoloPack(stageHost, {
   presetId: 'vocab',
   soundEnabled: true,
   shineIntensity: 0.65,
+  flipDuration: 1250,
   onStateChange(state) {
     currentState = state;
     if (state !== 'revealed') hasFocus = false;
@@ -89,27 +90,42 @@ soundBtn.addEventListener('click', () => {
 });
 rightGroup.appendChild(soundBtn);
 
-const shineGroup = document.createElement('div');
-shineGroup.className = 'hud-group shine-control';
-shineGroup.title = 'Reflection intensity';
-shineGroup.innerHTML = `
-  <span class="shine-icon" aria-hidden="true">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
-    </svg>
-  </span>
+const tuneBtn = document.createElement('button');
+tuneBtn.type = 'button';
+tuneBtn.className = 'tune-btn is-active';
+tuneBtn.title = 'Visual & flip settings';
+tuneBtn.setAttribute('aria-label', 'Visual & flip settings');
+tuneBtn.setAttribute('aria-expanded', 'true');
+tuneBtn.innerHTML = `
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <line x1="4" y1="7" x2="20" y2="7"/>
+    <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+    <line x1="4" y1="17" x2="20" y2="17"/>
+    <circle cx="15" cy="17" r="2.2" fill="currentColor"/>
+  </svg>
 `;
+rightGroup.appendChild(tuneBtn);
+
+const tunePanel = document.createElement('div');
+tunePanel.className = 'tune-panel';
+
+// Shine intensity control
+const shineRow = document.createElement('label');
+shineRow.className = 'tune-row';
+const shineLabel = document.createElement('span');
+shineLabel.className = 'tune-label';
+shineLabel.textContent = 'Shine';
 
 const shineSlider = document.createElement('input');
 shineSlider.type = 'range';
-shineSlider.className = 'shine-slider';
+shineSlider.className = 'tune-slider';
 shineSlider.min = '0';
 shineSlider.max = '100';
 shineSlider.value = String(Math.round(pack.getShineIntensity() * 100));
 shineSlider.setAttribute('aria-label', 'Reflection intensity');
 
 const shineVal = document.createElement('span');
-shineVal.className = 'shine-val';
+shineVal.className = 'tune-val';
 shineVal.textContent = `${shineSlider.value}%`;
 
 shineSlider.addEventListener('input', () => {
@@ -118,13 +134,51 @@ shineSlider.addEventListener('input', () => {
   shineVal.textContent = `${pct}%`;
 });
 
-shineGroup.appendChild(shineSlider);
-shineGroup.appendChild(shineVal);
+shineRow.append(shineLabel, shineSlider, shineVal);
+
+// Flip duration control
+const flipRow = document.createElement('label');
+flipRow.className = 'tune-row';
+const flipLabel = document.createElement('span');
+flipLabel.className = 'tune-label';
+flipLabel.textContent = 'Flip';
+
+const flipSlider = document.createElement('input');
+flipSlider.type = 'range';
+flipSlider.className = 'tune-slider';
+flipSlider.min = '500';
+flipSlider.max = '2200';
+flipSlider.step = '50';
+flipSlider.value = String(pack.getFlipDuration());
+flipSlider.setAttribute('aria-label', 'Card flip duration');
+
+const formatSec = (ms: number): string => `${(ms / 1000).toFixed(2).replace(/0$/, '')}s`;
+
+const flipVal = document.createElement('span');
+flipVal.className = 'tune-val';
+flipVal.textContent = formatSec(pack.getFlipDuration());
+
+flipSlider.addEventListener('input', () => {
+  const ms = Number(flipSlider.value);
+  pack.setFlipDuration(ms);
+  flipVal.textContent = formatSec(ms);
+});
+
+flipRow.append(flipLabel, flipSlider, flipVal);
+tunePanel.append(shineRow, flipRow);
+
+let tuneOpen = true;
+tuneBtn.addEventListener('click', () => {
+  tuneOpen = !tuneOpen;
+  tunePanel.classList.toggle('is-collapsed', !tuneOpen);
+  tuneBtn.classList.toggle('is-active', tuneOpen);
+  tuneBtn.setAttribute('aria-expanded', String(tuneOpen));
+});
 
 hudTop.appendChild(presetGroup);
-hudTop.appendChild(shineGroup);
 hudTop.appendChild(rightGroup);
 app.appendChild(hudTop);
+app.appendChild(tunePanel);
 
 // Bottom HUD bar
 const hudBottom = document.createElement('div');

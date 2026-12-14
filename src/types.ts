@@ -41,6 +41,8 @@ export interface HoloPackOptions {
   embedded?: boolean;
   soundEnabled?: boolean;
   shineIntensity?: number;
+  /** Card flip animation duration in ms (default 1250, clamped 450..2400). */
+  flipDuration?: number;
   onStateChange?: (state: PackState) => void;
   onCardSelect?: (card: CardItem | null) => void;
 }

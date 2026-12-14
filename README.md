@@ -158,6 +158,7 @@ export function BoosterPackStage() {
 | `embedded` | `boolean` | `false` | `true` scopes stage to its parent element; `false` fills viewport (`position: fixed`) |
 | `soundEnabled` | `boolean` | `true` | Enable procedural Web Audio tear, burst, and card chimes |
 | `shineIntensity` | `number` | `0.65` | Reflection & holo foil intensity (`0..1`) |
+| `flipDuration` | `number` | `1250` | Card flip rotation duration in ms (`450..2400`) |
 | `onStateChange` | `(state: PackState) => void` | `undefined` | Callback fired on `'sealed' \| 'tearing' \| 'burst' \| 'revealed'` |
 | `onCardSelect` | `(card: CardItem \| null) => void` | `undefined` | Callback fired when focusing or dismissing a card |
 
@@ -168,6 +169,7 @@ export function BoosterPackStage() {
 - `setTheme(themeId: string)` / `setCustomTheme(theme: PackTheme)`
 - `setPreset(presetId: string)` / `setCustomPack(pack: PackPreset)`
 - `setShineIntensity(value: number)` / `getShineIntensity()`
+- `setFlipDuration(ms: number)` / `getFlipDuration()`
 - `setMuted(muted: boolean)` / `isMuted()`
 - `getState()` / `getTheme()` / `getPreset()`
 - `destroy()`: Remove window listeners, canvas, audio context, and DOM.
