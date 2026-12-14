@@ -299,6 +299,11 @@
   pointer-events: none;
 }
 
+.stage[data-state='tearing'] .rim-wall,
+.stage[data-state='burst'] .rim-wall {
+  top: 13.5%;
+}
+
 .rim-wall.left {
   left: calc(50% - var(--pw) * 0.474 - var(--d) * 0.5);
   background: linear-gradient(
