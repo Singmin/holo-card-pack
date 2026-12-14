@@ -50,7 +50,7 @@ export const PACK_PRESETS: PackPreset[] = [
     id: 'vocab',
     name: '7-Tier Vocab',
     packTitle: 'Vocab pack',
-    packSubtitle: '8 cards (GR A/B)',
+    packSubtitle: '7 rarity tiers',
     cards: [
       {
         id: 'centre',
@@ -137,24 +137,6 @@ export const PACK_PRESETS: PackPreset[] = [
           'linear-gradient(140deg, #f5e5b0 0%, #d8ae48 34%, #faefc8 56%, #c49228 100%)',
         textColor: '#2a1b05',
         windowBg: 'radial-gradient(circle at 50% 40%, #fffbe6 0%, #f2d374 54%, #cfa134 100%)',
-      },
-      {
-        id: 'solstice-b',
-        layout: 'embossed',
-        number: 'No.0025',
-        title: 'aureate',
-        subtitle: '/ˈɔː.ri.ət/',
-        badge: 'ADJ',
-        rarity: 'gr',
-        mastery: 5,
-        motif: 'diamond',
-        description: 'adj. 鎏金的；金光灿烂的',
-        example: '"Aureate sunlight spilled across the marble hall."',
-        edgeColor: '#9b7b1e',
-        frameBg:
-          'linear-gradient(140deg, #f5e5b0 0%, #d8ae48 34%, #faefc8 56%, #c49228 100%)',
-        textColor: '#2a1b05',
-        windowBg: 'radial-gradient(circle at 50% 40%, #302819 0%, #17130c 56%, #090704 100%)',
       },
       {
         id: 'aurora',

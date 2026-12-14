@@ -1954,8 +1954,7 @@
     0 8px 16px rgb(40 14 0 / 0.48);
 }
 
-.card.rarity-ultra :is(.em-word, .pl-word),
-.card-embossed[data-card-id='solstice-b'] .em-word {
+.card.rarity-ultra :is(.em-word, .pl-word) {
   color: #fff6d1;
   text-shadow:
     0 -1px 0 rgb(255 255 255 / 0.88),
@@ -1992,30 +1991,6 @@
 
 .card-embossed.rarity-gr .em-deep-word {
   color: rgb(80 48 0 / 0.1);
-}
-
-/* Scheme B (solstice-b): Gold outer frame + deep black-velvet inner window */
-.card-embossed[data-card-id='solstice-b'] .em-ipa {
-  color: rgb(255 245 204 / 0.88);
-  opacity: 0.92;
-  text-shadow: 0 1px 3px rgb(28 15 0 / 0.45);
-}
-
-.card-embossed[data-card-id='solstice-b'] .em-win-motif {
-  color: rgb(255 235 160 / 0.22);
-}
-
-.card-embossed[data-card-id='solstice-b'] .em-crystal {
-  box-shadow:
-    inset 0 5px 12px rgb(0 0 0 / 0.22),
-    inset 0 -4px 10px rgb(0 0 0 / 0.18),
-    inset 5px 0 10px rgb(0 0 0 / 0.18),
-    inset -5px 0 10px rgb(0 0 0 / 0.18),
-    inset calc((var(--px) - 50) * 0.14px) calc((var(--py) - 50) * 0.12px) 10px rgb(0 0 0 / 0.12);
-}
-
-.card-embossed[data-card-id='solstice-b'] .em-deep-word {
-  color: rgb(0 0 0 / 0.24);
 }
 
 .card.rarity-fa :is(.em-word, .pl-word) {
