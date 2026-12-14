@@ -1889,25 +1889,54 @@
 
 .holo {
   z-index: 2;
-  background-image:
-    linear-gradient(
-      118deg,
-      transparent 16%,
-      rgb(255 158 196 / 0.55) 28%,
-      rgb(254 226 142 / 0.55) 39%,
-      rgb(167 243 208 / 0.55) 50%,
-      rgb(147 197 253 / 0.55) 61%,
-      rgb(196 181 253 / 0.55) 72%,
-      transparent 84%
-    ),
-    radial-gradient(circle, rgb(255 255 255 / 0.72) 0.75px, transparent 1.15px);
-  background-size: 320% 320%, 22px 22px;
-  background-position:
-    calc(var(--px) * 1%) calc(var(--py) * 1%),
-    calc(var(--px) * 0.6%) calc(var(--py) * 0.6%);
+  background-image: linear-gradient(
+    118deg,
+    transparent 16%,
+    rgb(255 158 196 / 0.55) 28%,
+    rgb(254 226 142 / 0.55) 39%,
+    rgb(167 243 208 / 0.55) 50%,
+    rgb(147 197 253 / 0.55) 61%,
+    rgb(196 181 253 / 0.55) 72%,
+    transparent 84%
+  );
+  background-size: 320% 320%;
+  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%);
   mix-blend-mode: screen;
   filter: brightness(0.96) contrast(1.12) saturate(1.08);
   opacity: 0;
+}
+
+.holo::after {
+  content: '';
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='79' height='79' viewBox='0 0 79 79'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='11' cy='17' r='0.7' opacity='0.65'/%3E%3Ccircle cx='29' cy='8' r='0.5' opacity='0.4'/%3E%3Ccircle cx='47' cy='23' r='0.85' opacity='0.8'/%3E%3Ccircle cx='68' cy='12' r='0.55' opacity='0.5'/%3E%3Ccircle cx='19' cy='41' r='0.45' opacity='0.35'/%3E%3Ccircle cx='38' cy='52' r='0.75' opacity='0.7'/%3E%3Ccircle cx='61' cy='44' r='0.5' opacity='0.45'/%3E%3Ccircle cx='74' cy='61' r='0.8' opacity='0.75'/%3E%3Ccircle cx='14' cy='66' r='0.6' opacity='0.55'/%3E%3Ccircle cx='52' cy='71' r='0.45' opacity='0.4'/%3E%3Ccircle cx='27' cy='29' r='0.55' opacity='0.45'/%3E%3Ccircle cx='65' cy='28' r='0.65' opacity='0.6'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='53' height='53' viewBox='0 0 53 53'%3E%3Cg fill='%23fff6e0'%3E%3Ccircle cx='7' cy='11' r='0.5' opacity='0.45'/%3E%3Ccircle cx='23' cy='19' r='0.75' opacity='0.75'/%3E%3Ccircle cx='41' cy='7' r='0.45' opacity='0.35'/%3E%3Ccircle cx='14' cy='34' r='0.65' opacity='0.6'/%3E%3Ccircle cx='35' cy='43' r='0.55' opacity='0.5'/%3E%3Ccircle cx='47' cy='29' r='0.7' opacity='0.7'/%3E%3Ccircle cx='28' cy='31' r='0.45' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 79px 79px, 53px 53px;
+  background-position:
+    calc(var(--px) * 0.45%) calc(var(--py) * 0.45%),
+    calc(100% - var(--px) * 0.35%) calc(var(--py) * 0.3%);
+  -webkit-mask-image: radial-gradient(
+    farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    rgb(0 0 0 / 0.95) 0%,
+    rgb(0 0 0 / 0.45) 44%,
+    rgb(0 0 0 / 0.14) 80%
+  );
+  mask-image: radial-gradient(
+    farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    rgb(0 0 0 / 0.95) 0%,
+    rgb(0 0 0 / 0.45) 44%,
+    rgb(0 0 0 / 0.14) 80%
+  );
+  opacity: 0.9;
+}
+
+:is(.rarity-holo, .rarity-ultra, .rarity-sr, .rarity-ssr, .rarity-gr, .rarity-fa, .rarity-ur) .holo::after {
+  display: block;
 }
 
 .card.rarity-common .holo {
@@ -1995,17 +2024,15 @@
 
 /* SR 史诗 (13%): Sapphire-violet starfoil shimmer */
 .card.rarity-sr .holo {
-  background-image:
-    linear-gradient(
-      118deg,
-      transparent 18%,
-      rgb(147 197 253 / 0.52) 34%,
-      rgb(196 181 253 / 0.58) 50%,
-      rgb(240 171 252 / 0.45) 64%,
-      transparent 82%
-    ),
-    radial-gradient(circle, rgb(255 255 255 / 0.72) 0.75px, transparent 1.15px);
-  background-size: 300% 300%, 22px 22px;
+  background-image: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgb(147 197 253 / 0.52) 34%,
+    rgb(196 181 253 / 0.58) 50%,
+    rgb(240 171 252 / 0.45) 64%,
+    transparent 82%
+  );
+  background-size: 300% 300%;
   opacity: calc((0.14 + var(--hyp) * 0.38) * var(--shine-power));
 }
 
@@ -2022,17 +2049,15 @@
 }
 
 .card.rarity-ssr .holo {
-  background-image:
-    linear-gradient(
-      118deg,
-      transparent 18%,
-      rgb(253 230 138 / 0.55) 34%,
-      rgb(253 164 175 / 0.55) 50%,
-      rgb(255 241 214 / 0.52) 66%,
-      transparent 82%
-    ),
-    radial-gradient(circle, rgb(255 246 225 / 0.72) 0.75px, transparent 1.15px);
-  background-size: 300% 300%, 22px 22px;
+  background-image: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgb(253 230 138 / 0.55) 34%,
+    rgb(253 164 175 / 0.55) 50%,
+    rgb(255 241 214 / 0.52) 66%,
+    transparent 82%
+  );
+  background-size: 300% 300%;
   opacity: calc((0.16 + var(--hyp) * 0.4) * var(--shine-power));
 }
 
@@ -2130,7 +2155,7 @@
 }
 
 .card.rarity-ur .holo {
-  background-size: 260% 260%, 18px 18px;
+  background-size: 260% 260%;
   opacity: calc((0.12 + var(--hyp) * 0.44) * var(--shine-power));
 }
 
