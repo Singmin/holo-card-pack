@@ -38,6 +38,7 @@ export class HoloPack {
   private lipEl!: HTMLElement;
   private flapEl!: HTMLElement;
   private flowEl!: HTMLElement;
+  private peekStackEl!: HTMLElement;
   private hitBtnEl!: HTMLButtonElement;
   private pupilEls: HTMLElement[] = [];
   private plyEls: HTMLElement[] = [];
@@ -400,13 +401,36 @@ export class HoloPack {
     pack.style.setProperty('--shade', shadeUri);
     pack.style.setProperty('--shine', shineUri);
 
-    // Rainbow light leak inside pouch (Z = -6px, occluded by .skin.front until torn)
+    // Rainbow light leak inside pouch (Z = 0px, occluded by .skin.front until torn)
     const flow = document.createElement('div');
     flow.className = 'flow';
     flow.id = 'flow';
     flow.innerHTML = this.buildFlowSvg();
     this.flowEl = flow;
     pack.appendChild(flow);
+
+    // Peeking card tops tucked inside pouch (Z = +1.5px, behind .skin.front at +4px)
+    const peekStack = document.createElement('div');
+    peekStack.className = 'peek-stack';
+    const rarityRank: Record<CardItem['rarity'], number> = {
+      ultra: 4,
+      holo: 3,
+      rare: 2,
+      common: 1,
+    };
+    const peekCards = [...this.cardOrder]
+      .sort((a, b) => rarityRank[b.rarity] - rarityRank[a.rarity])
+      .slice(0, 3);
+    const peekOrder = [peekCards[1] ?? peekCards[0], peekCards[0], peekCards[2] ?? peekCards[0]].filter(Boolean);
+    peekOrder.forEach((card, idx) => {
+      const pc = document.createElement('div');
+      pc.className = `peek-card p${idx}`;
+      pc.style.background = card.frameBg;
+      pc.style.borderColor = card.edgeColor;
+      peekStack.appendChild(pc);
+    });
+    this.peekStackEl = peekStack;
+    pack.appendChild(peekStack);
 
     // Smooth continuous pillow side walls (tapered at top/bottom heat seals)
     for (const side of ['left', 'right'] as const) {
@@ -910,6 +934,8 @@ export class HoloPack {
       this.lipEl.style.opacity = '0';
       this.flapEl.classList.remove('on');
       this.flowEl.style.opacity = '0';
+      this.peekStackEl.style.opacity = '0';
+      this.peekStackEl.style.setProperty('--peek-y', '18px');
       this.plyEls.forEach((ply) => {
         ply.style.opacity = '0';
         ply.style.transform = '';
@@ -982,7 +1008,7 @@ export class HoloPack {
       const cutY = this.interpolateTearY(cutX);
 
       const bodyPts: string[] = ['0% 0%', `${cutX.toFixed(2)}% 0%`, `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`];
-      for (let i = SLICE_COUNT; i >= 0; i--) {
+      for (let i = 0; i <= SLICE_COUNT; i++) {
         const pt = this.tearPoints[i];
         if (pt.x > cutX) {
           bodyPts.push(`${pt.x}% ${pt.y}%`);
@@ -1023,6 +1049,10 @@ export class HoloPack {
           parts.push(`translateX(${hingeX}%) rotateY(${rotY}deg) rotateZ(${rotZ}deg) translateX(-${hingeX}%)`);
         }
         ply.style.transform = parts.join(' ');
+        const foilTone = ply.querySelector<HTMLElement>('.foil .tone');
+        if (foilTone) {
+          foilTone.style.opacity = Math.min(0.32, (i - firstActive + 1) * 0.032).toFixed(2);
+        }
       });
     }
 
@@ -1041,6 +1071,18 @@ export class HoloPack {
     }
     this.flowEl.style.setProperty('--flow-scale', (0.52 + progress * 0.48).toFixed(3));
     this.flowEl.style.opacity = Math.min(1, progress * 1.35).toFixed(2);
+
+    // Peeking card tops rise smoothly under the opened half of the tear seam
+    const peekT = Math.max(0, Math.min(1, (progress - 0.08) / 0.92));
+    const peekY = 18 - peekT * 30; // +18px hidden -> -12px peeking out
+    this.peekStackEl.style.setProperty('--peek-y', `${peekY.toFixed(1)}px`);
+    this.peekStackEl.style.opacity = peekT > 0 ? Math.min(1, peekT * 1.45).toFixed(2) : '0';
+    const peekMask =
+      progress >= 0.94
+        ? 'none'
+        : `linear-gradient(${dir}, #000 ${Math.max(0, revealPct - 12).toFixed(1)}%, transparent ${(revealPct + 2).toFixed(1)}%)`;
+    this.peekStackEl.style.webkitMaskImage = peekMask;
+    this.peekStackEl.style.maskImage = peekMask;
   }
 
   private interpolateTearY(xPct: number): number {

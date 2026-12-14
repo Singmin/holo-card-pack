@@ -763,6 +763,56 @@
   }
 }
 
+/* ---------- Peeking Card Stack Inside Torn Opening ---------- */
+.peek-stack {
+  --peek-y: 18px;
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 7.5%;
+  height: 22%;
+  transform: translate3d(0, var(--peek-y), 1.5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.stage[data-state='burst'] .peek-stack {
+  transform: translate3d(0, -52px, 1.5px) scale(1.05);
+  opacity: 0 !important;
+  transition: transform 0.38s var(--ease-out), opacity 0.28s ease;
+}
+
+.peek-card {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px 10px 0 0;
+  border-top: 1.5px solid rgb(255 255 255 / 0.72);
+  border-left: 1px solid;
+  border-right: 1px solid;
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.6),
+    0 -3px 10px rgb(0 0 0 / 0.22);
+}
+
+.peek-card.p0 {
+  transform: translate(-10px, 6px) rotate(-3.2deg);
+  z-index: 1;
+}
+
+.peek-card.p1 {
+  transform: translate(0, 0) rotate(0deg);
+  z-index: 3;
+}
+
+.peek-card.p2 {
+  transform: translate(10px, 7px) rotate(3.2deg);
+  z-index: 2;
+}
+
 /* ---------- Fanned Cards Container ---------- */
 .cards-fan {
   position: absolute;
