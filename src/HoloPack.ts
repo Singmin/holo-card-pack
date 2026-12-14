@@ -204,6 +204,9 @@ export class HoloPack {
 
     this.cardOrder = [...this.preset.cards].sort(() => Math.random() - 0.5);
     this.tearPoints = this.generateTearContour();
+    if (this.stageEl) {
+      delete this.stageEl.dataset.phase;
+    }
     this.setState('sealed');
     this.render();
   }
@@ -1158,6 +1161,7 @@ export class HoloPack {
     this.ensureSpinLoop();
     this.updateTearVisuals(1);
     this.packEl.classList.remove('held');
+    this.stageEl.dataset.phase = 'rise';
     this.setState('burst');
     this.sound.playBurst();
 
@@ -1180,14 +1184,15 @@ export class HoloPack {
     ]);
 
     const revealTimer = window.setTimeout(() => {
+      this.stageEl.dataset.phase = 'fan';
       this.setState('revealed');
       this.cardOrder.forEach((card, idx) => {
         const popTimer = window.setTimeout(() => {
           this.sound.playCardPop(idx, card.rarity);
-        }, idx * 80);
+        }, idx * 55);
         this.timers.push(popTimer);
       });
-    }, 420);
+    }, 460);
 
     this.timers.push(revealTimer);
   }
