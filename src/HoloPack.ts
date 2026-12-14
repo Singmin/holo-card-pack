@@ -1,7 +1,14 @@
 import { ConfettiCanvas } from './confetti';
 import { PACK_PRESETS, PACK_THEMES } from './presets';
 import { PackSoundEngine } from './sound';
-import type { CardItem, HoloPackOptions, PackPreset, PackState, PackTheme } from './types';
+import type {
+  CardItem,
+  EditorialMotif,
+  HoloPackOptions,
+  PackPreset,
+  PackState,
+  PackTheme,
+} from './types';
 
 const SLICE_COUNT = 18;
 const SUB_STEPS = 3;
@@ -652,8 +659,9 @@ export class HoloPack {
 
     this.cardOrder.forEach((card, index) => {
       const offset = index - mid;
+      const isEditorial = card.layout === 'editorial';
       const el = document.createElement('article');
-      el.className = `card rarity-${card.rarity}`;
+      el.className = `card rarity-${card.rarity}${isEditorial ? ' card-editorial' : ''}`;
       el.dataset.cardId = card.id;
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
@@ -667,12 +675,56 @@ export class HoloPack {
       el.style.setProperty('--edge', card.edgeColor);
       el.style.setProperty('--face-bg', card.frameBg);
       el.style.setProperty('--text', card.textColor);
-      el.style.setProperty('--win-bg', card.windowBg);
+      el.style.setProperty('--win-bg', card.windowBg ?? 'transparent');
       el.style.setProperty('--px', '50');
       el.style.setProperty('--py', '50');
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
       el.style.setProperty('--hyp', '0');
+
+      const mastery = Math.max(0, Math.min(5, card.mastery ?? 1));
+      const meterHtml = Array.from(
+        { length: 5 },
+        (_, i) => `<span class="ed-seg${i < mastery ? ' is-on' : ''}"></span>`
+      ).join('');
+
+      const faceInner = isEditorial
+        ? `
+          <div class="ed-motif" aria-hidden="true">${this.renderEditorialMotif(card.motif)}</div>
+          <div class="ed-body">
+            <div class="ed-head">
+              <span class="ed-badge">${this.escapeHtml(card.badge)}</span>
+            </div>
+            <div class="ed-main">
+              <div class="ed-word">${this.escapeHtml(card.title)}</div>
+              <div class="ed-ipa">${this.escapeHtml(card.subtitle)}</div>
+              <p class="ed-def">${this.escapeHtml(card.description)}</p>
+            </div>
+            <div class="ed-foot">
+              <div class="ed-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
+              <span class="ed-no">${this.escapeHtml(card.number)}</span>
+            </div>
+          </div>
+        `
+        : `
+          <div class="win" style="background: var(--win-bg);">
+            <div class="drop" aria-hidden="true"></div>
+            <div class="pop">${card.artworkSvg ?? ''}</div>
+          </div>
+          <div class="card-meta">
+            <div class="card-head">
+              <span class="name">${this.escapeHtml(card.title)}</span>
+              <span class="type">${this.escapeHtml(card.badge)}</span>
+            </div>
+            <div class="sub">${this.escapeHtml(card.subtitle)}</div>
+            <p class="desc">${this.escapeHtml(card.description)}</p>
+            <div class="rule" aria-hidden="true"></div>
+            <div class="card-foot">
+              <span class="no">${this.escapeHtml(card.number)}</span>
+              <span class="rar">${RARITY_LABELS[card.rarity]}</span>
+            </div>
+          </div>
+        `;
 
       el.innerHTML = `
         <div class="card-rotator">
@@ -699,23 +751,7 @@ export class HoloPack {
             </div>
           </div>
           <div class="face">
-            <div class="win" style="background: var(--win-bg);">
-              <div class="drop" aria-hidden="true"></div>
-              <div class="pop">${card.artworkSvg}</div>
-            </div>
-            <div class="card-meta">
-              <div class="card-head">
-                <span class="name">${this.escapeHtml(card.title)}</span>
-                <span class="type">${this.escapeHtml(card.badge)}</span>
-              </div>
-              <div class="sub">${this.escapeHtml(card.subtitle)}</div>
-              <p class="desc">${this.escapeHtml(card.description)}</p>
-              <div class="rule" aria-hidden="true"></div>
-              <div class="card-foot">
-                <span class="no">${this.escapeHtml(card.number)}</span>
-                <span class="rar">${RARITY_LABELS[card.rarity]}</span>
-              </div>
-            </div>
+            ${faceInner}
             <div class="sunburst" aria-hidden="true"></div>
             <div class="holo" aria-hidden="true"></div>
             <div class="glare" aria-hidden="true"></div>
@@ -1344,6 +1380,44 @@ export class HoloPack {
     this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
     this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
     this.applyRevealVars();
+  }
+
+  private renderEditorialMotif(motif: EditorialMotif = 'circle'): string {
+    switch (motif) {
+      case 'arc':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <path d="M180 0 V142 A142 142 0 0 1 38 0 Z" fill="currentColor"/>
+          <circle cx="98" cy="64" r="36" fill="none" stroke="currentColor" stroke-width="2" opacity="0.45"/>
+        </svg>`;
+      case 'grid':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="106" cy="74" r="64" fill="currentColor" opacity="0.72"/>
+          <g stroke="currentColor" stroke-width="1.2" opacity="0.32">
+            <line x1="20" y1="36" x2="170" y2="36"/>
+            <line x1="20" y1="68" x2="170" y2="68"/>
+            <line x1="20" y1="100" x2="170" y2="100"/>
+            <line x1="68" y1="10" x2="68" y2="148"/>
+            <line x1="100" y1="10" x2="100" y2="148"/>
+            <line x1="132" y1="10" x2="132" y2="148"/>
+          </g>
+        </svg>`;
+      case 'rings':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="108" cy="72" r="62" fill="currentColor" opacity="0.55"/>
+          <circle cx="108" cy="72" r="46" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+          <circle cx="108" cy="72" r="28" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+        </svg>`;
+      case 'diamond':
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <path d="M108 14 C112 14 119 52 126 59 C133 66 168 70 168 74 C168 78 133 82 126 89 C119 96 112 134 108 134 C104 134 97 96 90 89 C83 82 48 78 48 74 C48 70 83 66 90 59 C97 52 104 14 108 14 Z" fill="currentColor" opacity="0.88"/>
+          <circle cx="108" cy="74" r="54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+        </svg>`;
+      case 'circle':
+      default:
+        return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="106" cy="74" r="68" fill="currentColor"/>
+        </svg>`;
+    }
   }
 
   private escapeHtml(raw: string): string {

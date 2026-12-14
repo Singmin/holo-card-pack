@@ -1,5 +1,9 @@
 export type CardRarity = 'common' | 'rare' | 'holo' | 'ultra';
 
+export type CardLayout = 'illustrated' | 'editorial';
+
+export type EditorialMotif = 'circle' | 'rings' | 'arc' | 'grid' | 'diamond';
+
 export type PackState = 'sealed' | 'tearing' | 'burst' | 'revealed';
 
 export interface PackTheme {
@@ -21,8 +25,11 @@ export interface CardItem {
   edgeColor: string;
   frameBg: string;
   textColor: string;
-  windowBg: string;
-  artworkSvg: string;
+  layout?: CardLayout;
+  motif?: EditorialMotif;
+  mastery?: number;
+  windowBg?: string;
+  artworkSvg?: string;
 }
 
 export interface PackPreset {

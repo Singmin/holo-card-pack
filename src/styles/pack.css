@@ -1289,6 +1289,149 @@
   opacity: 0.85;
 }
 
+/* ---------- Editorial Minimal Vocab Layout ---------- */
+.card-editorial .face {
+  box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.06);
+}
+
+.card-editorial.rarity-holo .face {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.ed-motif {
+  position: absolute;
+  top: -6%;
+  right: -8%;
+  width: 70%;
+  aspect-ratio: 1;
+  color: rgb(255 255 255 / 0.56);
+  pointer-events: none;
+}
+
+.card-editorial.rarity-holo .ed-motif {
+  color: rgb(255 255 255 / 0.14);
+}
+
+.card-editorial.rarity-ultra .ed-motif {
+  color: rgb(255 252 236 / 0.42);
+}
+
+.ed-motif svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ed-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 9% 9.5% 8.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ed-badge {
+  width: 13.5cqw;
+  height: 13.5cqw;
+  border-radius: 50%;
+  background: var(--text);
+  color: #f6f5f0;
+  display: grid;
+  place-items: center;
+  font: 700 4.8cqw / 1 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.card-editorial.rarity-holo .ed-badge {
+  background: #f3f4fa;
+  color: #141833;
+}
+
+.ed-main {
+  margin-top: auto;
+  margin-bottom: 12%;
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+}
+
+.ed-word {
+  font: 700 12cqw / 1.04 -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  word-break: break-word;
+}
+
+.ed-ipa {
+  font: 500 5cqw / 1.2 system-ui, sans-serif;
+  opacity: 0.52;
+}
+
+.ed-def {
+  margin: 1cqw 0 0;
+  font: 500 5.1cqw / 1.44 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  opacity: 0.84;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ed-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+
+.ed-meter {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+
+.ed-seg {
+  width: 6cqw;
+  height: 1.7cqw;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.16;
+}
+
+.ed-seg.is-on {
+  opacity: 0.9;
+}
+
+.ed-no {
+  font: 500 4.3cqw / 1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+}
+
+/* Tiered material restraint for long-session vocab study */
+.card-editorial.rarity-common .holo {
+  display: none;
+}
+
+.card-editorial.rarity-common .glare {
+  opacity: calc((0.16 + var(--hyp) * 0.24) * var(--shine-power));
+}
+
+.card-editorial.rarity-common .glaze::before {
+  opacity: calc((0.12 + var(--hyp) * 0.22) * var(--shine-power));
+}
+
+.card-editorial.rarity-rare .holo {
+  opacity: calc((0.14 + var(--hyp) * 0.34) * var(--shine-power));
+}
+
 /* ---------- Holographic Foil, Sunburst, Glare & Dual Studio Glaze ---------- */
 .sunburst,
 .holo,
