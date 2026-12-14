@@ -3,7 +3,8 @@ import { PACK_PRESETS, PACK_THEMES } from './presets';
 import { PackSoundEngine } from './sound';
 import type { CardItem, HoloPackOptions, PackPreset, PackState, PackTheme } from './types';
 
-const SLICE_COUNT = 12;
+const SLICE_COUNT = 18;
+const SUB_STEPS = 3;
 const TEAR_COMMIT_THRESHOLD = 0.85;
 
 const RARITY_LABELS: Record<CardItem['rarity'], string> = {
@@ -258,11 +259,15 @@ export class HoloPack {
   }
 
   private generateTearContour(): TearPoint[] {
+    const totalPts = SLICE_COUNT * SUB_STEPS;
     const pts: TearPoint[] = [];
-    for (let i = 0; i <= SLICE_COUNT; i++) {
-      const x = Number(((i / SLICE_COUNT) * 100).toFixed(2));
-      const jitter = (Math.sin(i * 2.15 + Math.random() * 1.4) + 1) * 0.5;
-      const y = Number((9.9 + jitter * 2.6 + (i % 2 === 0 ? 0.5 : -0.3)).toFixed(2));
+    const phase = Math.random() * Math.PI * 2;
+    for (let i = 0; i <= totalPts; i++) {
+      const t = i / totalPts;
+      const x = Number((t * 100).toFixed(2));
+      const macroWave = Math.sin(t * Math.PI * 3.4 + phase) * 0.72;
+      const microFiber = (Math.random() - 0.5) * 0.95 + (i % 2 === 0 ? 0.22 : -0.22);
+      const y = Number(Math.max(9.6, Math.min(12.4, 10.95 + macroWave + microFiber)).toFixed(2));
       pts.push({ x, y });
     }
     return pts;
@@ -541,7 +546,7 @@ export class HoloPack {
     lips.appendChild(lip);
     pack.appendChild(lips);
 
-    // Segmented 12-slice chained kinematic tear flap
+    // Segmented 18-slice chained kinematic tear flap (with 0.45% overlap to eliminate seams)
     const flap = document.createElement('div');
     flap.className = 'flap';
     flap.id = 'flap';
@@ -551,13 +556,24 @@ export class HoloPack {
     for (let i = 0; i < SLICE_COUNT; i++) {
       const ply = document.createElement('div');
       ply.className = 'ply';
-      const x0 = this.tearPoints[i].x;
-      const x1 = this.tearPoints[i + 1].x;
-      const y0 = this.tearPoints[i].y;
-      const y1 = this.tearPoints[i + 1].y;
+      const pStart = i * SUB_STEPS;
+      const pEnd = (i + 1) * SUB_STEPS;
+      const x0 = Math.max(0, Number((this.tearPoints[pStart].x - 0.45).toFixed(2)));
+      const x1 = Math.min(100, Number((this.tearPoints[pEnd].x + 0.45).toFixed(2)));
 
-      const frontPoly = `polygon(${x0}% 0%, ${x1}% 0%, ${x1}% ${y1}%, ${x0}% ${y0}%)`;
-      const foilPoly = `polygon(${(100 - x1).toFixed(2)}% 0%, ${(100 - x0).toFixed(2)}% 0%, ${(100 - x0).toFixed(2)}% ${y0}%, ${(100 - x1).toFixed(2)}% ${y1}%)`;
+      const frontBottom: string[] = [];
+      for (let p = pEnd; p >= pStart; p--) {
+        const px = p === pEnd ? x1 : p === pStart ? x0 : this.tearPoints[p].x;
+        frontBottom.push(`${px}% ${this.tearPoints[p].y}%`);
+      }
+      const frontPoly = `polygon(${x0}% 0%, ${x1}% 0%, ${frontBottom.join(', ')})`;
+
+      const foilBottom: string[] = [];
+      for (let p = pStart; p <= pEnd; p++) {
+        const px = p === pEnd ? x1 : p === pStart ? x0 : this.tearPoints[p].x;
+        foilBottom.push(`${(100 - px).toFixed(2)}% ${this.tearPoints[p].y}%`);
+      }
+      const foilPoly = `polygon(${(100 - x1).toFixed(2)}% 0%, ${(100 - x0).toFixed(2)}% 0%, ${foilBottom.join(', ')})`;
 
       ply.innerHTML = `
         <div class="skin front" style="clip-path: ${frontPoly};">
@@ -975,14 +991,15 @@ export class HoloPack {
 
     const activeFloat = progress * SLICE_COUNT;
     const tornSlices = Math.min(SLICE_COUNT, Math.ceil(activeFloat));
+    const clampLipX = (x: number) => Math.min(98.2, Math.max(1.8, x)).toFixed(2);
 
     if (this.tearDirection === 'ltr') {
       const cutX = Math.min(100, progress * 100);
       const cutY = this.interpolateTearY(cutX);
 
-      // Cut away torn top-left section of .skin.front along jagged contour
+      // Cut away torn top-left section of .skin.front along high-frequency jagged contour
       const bodyPts: string[] = [`${cutX.toFixed(2)}% 0%`, '100% 0%', '100% 100%', '0% 100%'];
-      for (let i = 0; i < tornSlices; i++) {
+      for (let i = 0; i < this.tearPoints.length; i++) {
         const pt = this.tearPoints[i];
         if (pt.x < cutX) {
           bodyPts.push(`${pt.x}% ${pt.y}%`);
@@ -991,25 +1008,28 @@ export class HoloPack {
       bodyPts.push(`${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`);
       this.frontSkinEl.style.clipPath = `polygon(${bodyPts.join(', ')})`;
 
-      // Jagged silver lip band along the torn contour
+      // Delicate fibrous silver lip band along the torn contour (clamped inside pouch waist)
       const lipTop: string[] = [];
       const lipBot: string[] = [];
-      for (let i = 0; i < tornSlices; i++) {
+      for (let i = 0; i < this.tearPoints.length; i++) {
         const pt = this.tearPoints[i];
         if (pt.x < cutX) {
-          lipTop.push(`${pt.x}% ${(pt.y - 0.35).toFixed(2)}%`);
-          lipBot.unshift(`${pt.x}% ${(pt.y + 1.05).toFixed(2)}%`);
+          const cx = clampLipX(pt.x);
+          const thick = 0.28 + ((i * 7) % 4) * 0.11;
+          lipTop.push(`${cx}% ${(pt.y - 0.14).toFixed(2)}%`);
+          lipBot.unshift(`${cx}% ${(pt.y + thick).toFixed(2)}%`);
         }
       }
-      lipTop.push(`${cutX.toFixed(2)}% ${(cutY - 0.35).toFixed(2)}%`);
-      lipBot.unshift(`${cutX.toFixed(2)}% ${(cutY + 1.05).toFixed(2)}%`);
+      const cutLipX = clampLipX(cutX);
+      lipTop.push(`${cutLipX}% ${(cutY - 0.14).toFixed(2)}%`);
+      lipBot.unshift(`${cutLipX}% ${(cutY + 0.34).toFixed(2)}%`);
       this.lipEl.style.clipPath = `polygon(${[...lipTop, ...lipBot].join(', ')})`;
       this.lipEl.style.opacity = '1';
 
       // Chained kinematic curl on #flap slices (0 is loose left tip, tornSlices-1 is hinge)
       this.flapEl.classList.add('on');
       this.flapEl.style.transformOrigin = `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`;
-      this.flapEl.style.transform = `rotateZ(${(progress * 16.5).toFixed(2)}deg) rotateX(${(-progress * 21).toFixed(2)}deg)`;
+      this.flapEl.style.transform = `rotateZ(${(progress * 15).toFixed(2)}deg) rotateX(${(-progress * 19).toFixed(2)}deg)`;
 
       this.plyEls.forEach((ply, i) => {
         if (i >= tornSlices) {
@@ -1017,19 +1037,20 @@ export class HoloPack {
           return;
         }
         ply.style.opacity = '1';
-        // Build chained hinges from frontier (tornSlices-1) back to slice i
         const parts: string[] = [];
         for (let k = tornSlices - 1; k >= i; k--) {
-          const hingeX = this.tearPoints[k + 1].x;
+          const hingeX = this.tearPoints[(k + 1) * SUB_STEPS].x;
           const dist = Math.max(0, Math.min(1, activeFloat - k));
-          const rotY = (dist * 15.5).toFixed(2);
-          const rotZ = (dist * 1.45).toFixed(2);
+          const rotY = (dist * 10.5).toFixed(2);
+          const rotZ = (dist * 0.95).toFixed(2);
           parts.push(`translateX(${hingeX}%) rotateY(${rotY}deg) rotateZ(${rotZ}deg) translateX(-${hingeX}%)`);
         }
         ply.style.transform = parts.join(' ');
         const foilTone = ply.querySelector<HTMLElement>('.foil .tone');
         if (foilTone) {
-          foilTone.style.opacity = Math.min(0.32, (tornSlices - i) * 0.032).toFixed(2);
+          const rel = (tornSlices - i) / Math.max(1, tornSlices);
+          const sheen = Math.sin(rel * Math.PI * 1.15);
+          foilTone.style.opacity = Math.max(0.02, 0.24 - sheen * 0.2).toFixed(2);
         }
       });
     } else {
@@ -1038,7 +1059,7 @@ export class HoloPack {
       const cutY = this.interpolateTearY(cutX);
 
       const bodyPts: string[] = ['0% 0%', `${cutX.toFixed(2)}% 0%`, `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`];
-      for (let i = 0; i <= SLICE_COUNT; i++) {
+      for (let i = 0; i < this.tearPoints.length; i++) {
         const pt = this.tearPoints[i];
         if (pt.x > cutX) {
           bodyPts.push(`${pt.x}% ${pt.y}%`);
@@ -1047,13 +1068,16 @@ export class HoloPack {
       bodyPts.push('100% 100%', '0% 100%');
       this.frontSkinEl.style.clipPath = `polygon(${bodyPts.join(', ')})`;
 
-      const lipTop: string[] = [`${cutX.toFixed(2)}% ${(cutY - 0.35).toFixed(2)}%`];
-      const lipBot: string[] = [`${cutX.toFixed(2)}% ${(cutY + 1.05).toFixed(2)}%`];
-      for (let i = 0; i <= SLICE_COUNT; i++) {
+      const cutLipX = clampLipX(cutX);
+      const lipTop: string[] = [`${cutLipX}% ${(cutY - 0.14).toFixed(2)}%`];
+      const lipBot: string[] = [`${cutLipX}% ${(cutY + 0.34).toFixed(2)}%`];
+      for (let i = 0; i < this.tearPoints.length; i++) {
         const pt = this.tearPoints[i];
         if (pt.x > cutX) {
-          lipTop.push(`${pt.x}% ${(pt.y - 0.35).toFixed(2)}%`);
-          lipBot.unshift(`${pt.x}% ${(pt.y + 1.05).toFixed(2)}%`);
+          const cx = clampLipX(pt.x);
+          const thick = 0.28 + ((i * 7) % 4) * 0.11;
+          lipTop.push(`${cx}% ${(pt.y - 0.14).toFixed(2)}%`);
+          lipBot.unshift(`${cx}% ${(pt.y + thick).toFixed(2)}%`);
         }
       }
       this.lipEl.style.clipPath = `polygon(${[...lipTop, ...lipBot].join(', ')})`;
@@ -1062,7 +1086,7 @@ export class HoloPack {
       const firstActive = SLICE_COUNT - tornSlices;
       this.flapEl.classList.add('on');
       this.flapEl.style.transformOrigin = `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`;
-      this.flapEl.style.transform = `rotateZ(${(-progress * 16.5).toFixed(2)}deg) rotateX(${(-progress * 21).toFixed(2)}deg)`;
+      this.flapEl.style.transform = `rotateZ(${(-progress * 15).toFixed(2)}deg) rotateX(${(-progress * 19).toFixed(2)}deg)`;
 
       this.plyEls.forEach((ply, i) => {
         if (i < firstActive) {
@@ -1072,16 +1096,18 @@ export class HoloPack {
         ply.style.opacity = '1';
         const parts: string[] = [];
         for (let k = firstActive; k <= i; k++) {
-          const hingeX = this.tearPoints[k].x;
+          const hingeX = this.tearPoints[k * SUB_STEPS].x;
           const dist = Math.max(0, Math.min(1, activeFloat - (SLICE_COUNT - 1 - k)));
-          const rotY = (-dist * 15.5).toFixed(2);
-          const rotZ = (-dist * 1.45).toFixed(2);
+          const rotY = (-dist * 10.5).toFixed(2);
+          const rotZ = (-dist * 0.95).toFixed(2);
           parts.push(`translateX(${hingeX}%) rotateY(${rotY}deg) rotateZ(${rotZ}deg) translateX(-${hingeX}%)`);
         }
         ply.style.transform = parts.join(' ');
         const foilTone = ply.querySelector<HTMLElement>('.foil .tone');
         if (foilTone) {
-          foilTone.style.opacity = Math.min(0.32, (i - firstActive + 1) * 0.032).toFixed(2);
+          const rel = (i - firstActive + 1) / Math.max(1, tornSlices);
+          const sheen = Math.sin(rel * Math.PI * 1.15);
+          foilTone.style.opacity = Math.max(0.02, 0.24 - sheen * 0.2).toFixed(2);
         }
       });
     }
@@ -1116,7 +1142,8 @@ export class HoloPack {
   }
 
   private interpolateTearY(xPct: number): number {
-    const seg = Math.min(SLICE_COUNT - 1, Math.max(0, Math.floor((xPct / 100) * SLICE_COUNT)));
+    const segCount = this.tearPoints.length - 1;
+    const seg = Math.min(segCount - 1, Math.max(0, Math.floor((xPct / 100) * segCount)));
     const a = this.tearPoints[seg];
     const b = this.tearPoints[seg + 1];
     const span = b.x - a.x || 1;
