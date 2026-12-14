@@ -815,7 +815,6 @@ export class HoloPack {
               <div class="pl-word">${this.escapeHtml(card.title)}</div>
               <div class="pl-ipa">${this.escapeHtml(card.subtitle)}</div>
             </div>
-            <div class="pl-divider" aria-hidden="true"></div>
             <div class="pl-bottom">
               <p class="pl-def">${this.escapeHtml(card.description)}</p>
               ${exampleHtml('pl-example')}
