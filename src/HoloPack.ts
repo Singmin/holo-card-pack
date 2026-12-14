@@ -77,6 +77,10 @@ export class HoloPack {
   private flipDuration: number;
   private revealDuration: number;
   private cardLayoutOverride: CardLayout | null;
+  private rarityColorOverrides = new Map<
+    CardItem['rarity'],
+    { frameBg?: string; windowBg?: string; textColor?: string; edgeColor?: string }
+  >();
   private embedded: boolean;
 
   // Spin / inspect angles
@@ -208,6 +212,42 @@ export class HoloPack {
         }
       });
     }
+  }
+
+  public setCardColors(
+    rarity: CardItem['rarity'],
+    colors: { frameBg?: string; windowBg?: string; textColor?: string; edgeColor?: string } | null
+  ): void {
+    if (colors === null) {
+      this.rarityColorOverrides.delete(rarity);
+    } else {
+      const prev = this.rarityColorOverrides.get(rarity) ?? {};
+      this.rarityColorOverrides.set(rarity, { ...prev, ...colors });
+    }
+    if (!this.cardsFanEl) return;
+    const override = this.rarityColorOverrides.get(rarity);
+    this.cardOrder.forEach((card) => {
+      if (card.rarity !== rarity) return;
+      const el = this.cardsFanEl.querySelector<HTMLElement>(`.card[data-card-id="${card.id}"]`);
+      if (!el) return;
+      el.style.setProperty('--edge', override?.edgeColor ?? card.edgeColor);
+      el.style.setProperty('--face-bg', override?.frameBg ?? card.frameBg);
+      el.style.setProperty('--text', override?.textColor ?? card.textColor);
+      el.style.setProperty('--win-bg', override?.windowBg ?? card.windowBg ?? 'transparent');
+    });
+  }
+
+  public resetAllCardColors(): void {
+    this.rarityColorOverrides.clear();
+    if (!this.cardsFanEl) return;
+    this.cardOrder.forEach((card) => {
+      const el = this.cardsFanEl.querySelector<HTMLElement>(`.card[data-card-id="${card.id}"]`);
+      if (!el) return;
+      el.style.setProperty('--edge', card.edgeColor);
+      el.style.setProperty('--face-bg', card.frameBg);
+      el.style.setProperty('--text', card.textColor);
+      el.style.setProperty('--win-bg', card.windowBg ?? 'transparent');
+    });
   }
 
   public setTheme(themeId: string): void {
@@ -711,10 +751,11 @@ export class HoloPack {
       el.style.setProperty('--fan-offset', String(offset));
       el.style.setProperty('--pop-order', String(index));
       el.style.setProperty('--flip-delay', `${index * flipStep}ms`);
-      el.style.setProperty('--edge', card.edgeColor);
-      el.style.setProperty('--face-bg', card.frameBg);
-      el.style.setProperty('--text', card.textColor);
-      el.style.setProperty('--win-bg', card.windowBg ?? 'transparent');
+      const colorOverride = this.rarityColorOverrides.get(card.rarity);
+      el.style.setProperty('--edge', colorOverride?.edgeColor ?? card.edgeColor);
+      el.style.setProperty('--face-bg', colorOverride?.frameBg ?? card.frameBg);
+      el.style.setProperty('--text', colorOverride?.textColor ?? card.textColor);
+      el.style.setProperty('--win-bg', colorOverride?.windowBg ?? card.windowBg ?? 'transparent');
       el.style.setProperty('--px', '50');
       el.style.setProperty('--py', '50');
       el.style.setProperty('--rx', '0deg');

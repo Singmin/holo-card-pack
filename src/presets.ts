@@ -115,10 +115,10 @@ export const PACK_PRESETS: PackPreset[] = [
         motif: 'rings',
         description: 'n. 机缘巧合；意外之喜',
         example: '"Meeting an old friend in Tokyo was pure serendipity."',
-        edgeColor: '#4a142a',
-        frameBg: 'linear-gradient(155deg, #4a162a 0%, #200913 100%)',
+        edgeColor: '#7a1737',
+        frameBg: 'linear-gradient(155deg, #9e1f48 0%, #4d0d24 100%)',
         textColor: '#fff3ea',
-        windowBg: 'radial-gradient(circle at 50% 40%, #99264c 0%, #4d1127 54%, #1f0610 100%)',
+        windowBg: 'radial-gradient(circle at 50% 40%, #ff5277 0%, #9c1a42 52%, #3a0819 100%)',
       },
       {
         id: 'solstice',

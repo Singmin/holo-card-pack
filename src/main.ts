@@ -228,7 +228,193 @@ flipSlider.addEventListener('input', () => {
 });
 
 flipRow.append(flipLabel, flipSlider, flipVal);
-tunePanel.append(styleRow, shineRow, popRow, flipRow);
+
+// 7-tier Live Color Palette Editor
+type TierKey = 'n' | 'r' | 'sr' | 'ssr' | 'gr' | 'fa' | 'ur';
+interface TierHex {
+  bg: string;
+  win: string;
+  ink: string;
+}
+
+const DEFAULT_TIER_HEX: Record<TierKey, TierHex> = {
+  n: { bg: '#efeee9', win: '#e2e0d7', ink: '#1a1a18' },
+  r: { bg: '#e8eff8', win: '#d5e4f5', ink: '#162234' },
+  sr: { bg: '#2d2169', win: '#6346ff', ink: '#f2f3ff' },
+  ssr: { bg: '#9e1f48', win: '#ff5277', ink: '#fff3ea' },
+  gr: { bg: '#e3be58', win: '#7d5010', ink: '#2a1b05' },
+  fa: { bg: '#f2ecfa', win: '#d8ecff', ink: '#1c2038' },
+  ur: { bg: '#15182e', win: '#24294d', ink: '#ffffff' },
+};
+
+const cloneTierHex = (): Record<TierKey, TierHex> =>
+  Object.fromEntries(
+    (Object.keys(DEFAULT_TIER_HEX) as TierKey[]).map((k) => [k, { ...DEFAULT_TIER_HEX[k] }])
+  ) as Record<TierKey, TierHex>;
+
+let tierHex = cloneTierHex();
+let activeTier: TierKey = 'ssr';
+
+const shadeHex = (hex: string, factor: number): string => {
+  const clean = hex.replace('#', '');
+  const n = parseInt(clean, 16);
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) * factor);
+  const g = clamp(((n >> 8) & 255) * factor);
+  const b = clamp((n & 255) * factor);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+};
+
+const applyTierColors = (tier: TierKey, hex: TierHex) => {
+  pack.setCardColors(tier, {
+    edgeColor: shadeHex(hex.bg, 0.72),
+    frameBg: `linear-gradient(155deg, ${hex.bg} 0%, ${shadeHex(hex.bg, 0.56)} 100%)`,
+    windowBg: `radial-gradient(circle at 50% 40%, ${shadeHex(hex.win, 1.24)} 0%, ${hex.win} 52%, ${shadeHex(hex.win, 0.42)} 100%)`,
+    textColor: hex.ink,
+  });
+};
+
+const paletteDivider = document.createElement('div');
+paletteDivider.className = 'tune-divider';
+
+const tierRow = document.createElement('div');
+tierRow.className = 'tune-tier-row';
+const tierBtns = new Map<TierKey, HTMLButtonElement>();
+
+const colorRow = document.createElement('div');
+colorRow.className = 'tune-color-row';
+
+const makePicker = (labelText: string, field: keyof TierHex) => {
+  const wrap = document.createElement('label');
+  wrap.className = 'tune-color-item';
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.className = 'tune-color-input';
+  input.setAttribute('aria-label', `${labelText} color`);
+  const txt = document.createElement('span');
+  txt.textContent = labelText;
+  input.addEventListener('input', () => {
+    tierHex[activeTier][field] = input.value;
+    applyTierColors(activeTier, tierHex[activeTier]);
+  });
+  wrap.append(input, txt);
+  return { wrap, input };
+};
+
+const bgPicker = makePicker('底色', 'bg');
+const winPicker = makePicker('视窗', 'win');
+const inkPicker = makePicker('文字', 'ink');
+colorRow.append(bgPicker.wrap, winPicker.wrap, inkPicker.wrap);
+
+const syncPickers = () => {
+  const cur = tierHex[activeTier];
+  bgPicker.input.value = cur.bg;
+  winPicker.input.value = cur.win;
+  inkPicker.input.value = cur.ink;
+  tierBtns.forEach((b, k) => b.classList.toggle('is-active', k === activeTier));
+};
+
+(Object.keys(DEFAULT_TIER_HEX) as TierKey[]).forEach((tier) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tune-tier-btn';
+  btn.textContent = tier.toUpperCase();
+  btn.addEventListener('click', () => {
+    activeTier = tier;
+    syncPickers();
+  });
+  tierBtns.set(tier, btn);
+  tierRow.appendChild(btn);
+});
+
+const swatchRow = document.createElement('div');
+swatchRow.className = 'tune-swatch-row';
+const jewelSwatches: Array<{ name: string; hex: TierHex }> = [
+  { name: '炽焰橙金', hex: { bg: '#e85d24', win: '#ff9b42', ink: '#fff7ef' } },
+  { name: '玫红宝石', hex: { bg: '#9e1f48', win: '#ff5277', ink: '#fff3ea' } },
+  { name: '翡翠绿', hex: { bg: '#0f6b56', win: '#34d399', ink: '#ecfdf5' } },
+  { name: '霓虹洋红', hex: { bg: '#86198f', win: '#f472b6', ink: '#fdf4ff' } },
+  { name: '电光紫蓝', hex: { bg: '#2d2169', win: '#6346ff', ink: '#f2f3ff' } },
+  { name: '玫瑰香槟', hex: { bg: '#b86b77', win: '#f7b2be', ink: '#fff5f7' } },
+];
+
+jewelSwatches.forEach(({ name, hex }) => {
+  const sw = document.createElement('button');
+  sw.type = 'button';
+  sw.className = 'tune-swatch';
+  sw.title = name;
+  sw.setAttribute('aria-label', name);
+  sw.style.background = `linear-gradient(135deg, ${hex.win}, ${hex.bg})`;
+  sw.addEventListener('click', () => {
+    tierHex[activeTier] = { ...hex };
+    syncPickers();
+    applyTierColors(activeTier, tierHex[activeTier]);
+  });
+  swatchRow.appendChild(sw);
+});
+
+const actionRow = document.createElement('div');
+actionRow.className = 'tune-actions';
+
+const resetOneBtn = document.createElement('button');
+resetOneBtn.type = 'button';
+resetOneBtn.className = 'tune-action-btn';
+resetOneBtn.textContent = '还原当前';
+resetOneBtn.addEventListener('click', () => {
+  tierHex[activeTier] = { ...DEFAULT_TIER_HEX[activeTier] };
+  pack.setCardColors(activeTier, null);
+  syncPickers();
+});
+
+const resetAllBtn = document.createElement('button');
+resetAllBtn.type = 'button';
+resetAllBtn.className = 'tune-action-btn is-primary';
+resetAllBtn.textContent = '一键还原';
+resetAllBtn.addEventListener('click', () => {
+  tierHex = cloneTierHex();
+  pack.resetAllCardColors();
+  pack.setCardLayout('embossed');
+  styleBtns.forEach((b, key) => b.classList.toggle('is-active', key === 'embossed'));
+  pack.setShineIntensity(0.65);
+  shineSlider.value = '65';
+  shineVal.textContent = '65%';
+  pack.setRevealDuration(1050);
+  popSlider.value = '1050';
+  popVal.textContent = formatSec(1050);
+  pack.setFlipDuration(1250);
+  flipSlider.value = '1250';
+  flipVal.textContent = formatSec(1250);
+  syncPickers();
+});
+
+const copyBtn = document.createElement('button');
+copyBtn.type = 'button';
+copyBtn.className = 'tune-action-btn';
+copyBtn.textContent = '复制色值';
+copyBtn.addEventListener('click', () => {
+  const text = JSON.stringify(tierHex, null, 2);
+  navigator.clipboard?.writeText(text).then(() => {
+    copyBtn.textContent = '已复制';
+    window.setTimeout(() => {
+      copyBtn.textContent = '复制色值';
+    }, 1400);
+  }).catch(() => {});
+});
+
+actionRow.append(resetOneBtn, resetAllBtn, copyBtn);
+syncPickers();
+
+tunePanel.append(
+  styleRow,
+  shineRow,
+  popRow,
+  flipRow,
+  paletteDivider,
+  tierRow,
+  colorRow,
+  swatchRow,
+  actionRow
+);
 
 let tuneOpen = true;
 tuneBtn.addEventListener('click', () => {
