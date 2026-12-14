@@ -282,16 +282,16 @@ export class HoloPack {
     }
     const shadeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="b"><feGaussianBlur stdDeviation=".45 .3"/></filter></defs><g filter="url(#b)">${scallops.join('')}</g></svg>`;
 
-    // Top-swell vertical specular streaks SVG
+    // Top-swell vertical specular ripples SVG (soft heat-seal shimmer)
     const bars: string[] = [];
-    for (let i = 0; i < 38; i++) {
-      const x = (3 + i * 2.52 + ((i * 7) % 3) * 0.35).toFixed(2);
-      const w = (0.55 + ((i * 5) % 4) * 0.48).toFixed(2);
-      const h = (3.4 + ((i * 3) % 5) * 1.1).toFixed(2);
-      const op = (0.09 + ((i * 11) % 6) * 0.055).toFixed(2);
-      bars.push(`<rect x="${x}" y="6.8" width="${w}" height="${h}" rx=".4" fill="#fff" fill-opacity="${op}"/>`);
+    for (let i = 0; i < 36; i++) {
+      const x = (3.5 + i * 2.58 + ((i * 7) % 3) * 0.35).toFixed(2);
+      const w = (0.7 + ((i * 5) % 4) * 0.52).toFixed(2);
+      const h = (3.2 + ((i * 3) % 5) * 1.15).toFixed(2);
+      const op = (0.06 + ((i * 11) % 6) * 0.042).toFixed(2);
+      bars.push(`<rect x="${x}" y="6.8" width="${w}" height="${h}" rx=".5" fill="#fff" fill-opacity="${op}"/>`);
     }
-    const shineSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="s"><feGaussianBlur stdDeviation=".28 .5"/></filter></defs><g filter="url(#s)">${bars.join('')}</g></svg>`;
+    const shineSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="s"><feGaussianBlur stdDeviation=".45 .65"/></filter></defs><g filter="url(#s)">${bars.join('')}</g></svg>`;
 
     return {
       shadeUri: `url("data:image/svg+xml,${encodeURIComponent(shadeSvg)}")`,
@@ -475,21 +475,48 @@ export class HoloPack {
         <div class="orb-body" aria-hidden="true">
           <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="orbIridescent" cx="38%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="28%" stop-color="#fef08a"/>
-                <stop offset="58%" stop-color="#f472b6"/>
-                <stop offset="85%" stop-color="#60a5fa"/>
-                <stop offset="100%" stop-color="#34d399"/>
+              <clipPath id="orbPillowClip">
+                <path d="M90 14 C98 14, 108 55, 118 65 C128 75, 166 82, 166 90 C166 98, 128 106, 118 116 C108 126, 98 166, 90 166 C82 166, 72 126, 62 116 C52 106, 14 98, 14 90 C14 82, 52 75, 62 65 C72 55, 82 14, 90 14 Z"/>
+              </clipPath>
+              <radialGradient id="orbPearlBase" cx="42%" cy="38%" r="68%">
+                <stop offset="0%" stop-color="#fffef9"/>
+                <stop offset="30%" stop-color="#fef3c7"/>
+                <stop offset="56%" stop-color="#fbcfe8"/>
+                <stop offset="78%" stop-color="#bae6fd"/>
+                <stop offset="100%" stop-color="#a7f3d0"/>
               </radialGradient>
+              <linearGradient id="orbIridescentSheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.62"/>
+                <stop offset="36%" stop-color="#fde68a" stop-opacity="0.35"/>
+                <stop offset="68%" stop-color="#99f6e4" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.68"/>
+              </linearGradient>
+              <radialGradient id="orbInnerDepth" cx="46%" cy="44%" r="58%">
+                <stop offset="68%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.22"/>
+              </radialGradient>
+              <filter id="orbGlossBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.6"/>
+              </filter>
             </defs>
-            <path d="M90 12 L111 65 L168 86 L111 107 L90 166 L69 107 L12 86 L69 65 Z" fill="url(#orbIridescent)" stroke="rgba(255,255,255,0.92)" stroke-width="3" stroke-linejoin="round"/>
+            <g transform="rotate(-6 90 90)">
+              <g clip-path="url(#orbPillowClip)">
+                <rect width="180" height="180" fill="url(#orbPearlBase)"/>
+                <rect width="180" height="180" fill="url(#orbIridescentSheen)"/>
+                <rect width="180" height="180" fill="url(#orbInnerDepth)"/>
+                <path d="M92 26 C100 48, 108 64, 134 76" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="7" stroke-linecap="round" filter="url(#orbGlossBlur)"/>
+                <path d="M90 24 C95 44, 100 56, 114 66" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.92"/>
+              </g>
+              <path d="M90 14 C98 14, 108 55, 118 65 C128 75, 166 82, 166 90 C166 98, 128 106, 118 116 C108 126, 98 166, 90 166 C82 166, 72 126, 62 116 C52 106, 14 98, 14 90 C14 82, 52 75, 62 65 C72 55, 82 14, 90 14 Z" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8"/>
+            </g>
           </svg>
         </div>
         <div class="orb-face" aria-hidden="true">
           <span class="eye left"><span class="pupil"></span></span>
           <span class="eye right"><span class="pupil"></span></span>
-          <svg class="smile" viewBox="0 0 40 20"><path d="M8 6 Q20 17 32 6" fill="none" stroke="#18181b" stroke-width="3.6" stroke-linecap="round"/></svg>
+          <span class="cheek left"></span>
+          <span class="cheek right"></span>
+          <svg class="smile" viewBox="0 0 40 20"><path d="M8 6 Q20 17 32 6" fill="none" stroke="#1b1722" stroke-width="4" stroke-linecap="round"/></svg>
           <svg class="ouch" viewBox="0 0 90 50">
             <path d="M12 10 L26 18 L12 26" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M78 10 L64 18 L78 26" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

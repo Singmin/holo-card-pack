@@ -94,6 +94,8 @@
 
 /* ---------- 3D Pillowy Booster Pack ---------- */
 .pack {
+  --base-rx: 2deg;
+  --base-ry: -7deg;
   --rx: 0deg;
   --ry: 0deg;
   --gx: 0px;
@@ -107,12 +109,19 @@
   width: var(--pw);
   height: var(--ph);
   transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform: rotateX(calc(var(--base-rx) + var(--rx))) rotateY(calc(var(--base-ry) + var(--ry)));
   cursor: grab;
   transition:
     transform 0.5s var(--ease-out),
     opacity 0.4s var(--ease-out);
   animation: pack-idle 4s ease-in-out infinite;
+}
+
+.pack.held,
+.pack.tug,
+.stage[data-state='tearing'] .pack {
+  --base-rx: 0deg;
+  --base-ry: 0deg;
 }
 
 .pack:active {
@@ -187,11 +196,12 @@
     ),
     linear-gradient(
       90deg,
-      transparent 2.4%,
-      rgb(255 255 255 / 0.16) 4.8%,
-      transparent 9%,
-      transparent 91%,
-      rgb(0 0 0 / 0.18) 97.6%
+      transparent 1.6%,
+      rgb(255 255 255 / 0.22) 3.8%,
+      rgb(255 255 255 / 0.06) 8.5%,
+      transparent 14%,
+      transparent 85%,
+      rgb(0 0 0 / 0.16) 97.6%
     ),
     linear-gradient(
       180deg,
@@ -214,10 +224,10 @@
     100% 100%;
   background-repeat: no-repeat;
 
-  /* 3-layer crimped sawtooth + pinched pouch waist mask */
+  /* 3-layer crimped sawtooth + outward-pillowed pouch waist mask */
   -webkit-mask-image:
     conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H100 V5.6 C100 8 97.6 7.6 97.6 10 V90 C97.6 92.4 100 92 100 94.4 V100 H0 V94.4 C0 92 2.4 92.4 2.4 90 V10 C2.4 7.6 0 8 0 5.6 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H100 V5.6 C100 8 97.6 7.6 97.6 10 C99.1 32 99.1 68 97.6 90 C97.6 92.4 100 92 100 94.4 V100 H0 V94.4 C0 92 2.4 92.4 2.4 90 C0.9 68 0.9 32 2.4 10 C2.4 7.6 0 8 0 5.6 Z' fill='%23000'/%3E%3C/svg%3E"),
     conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg);
   -webkit-mask-position:
     0 0,
@@ -232,7 +242,7 @@
 
   mask-image:
     conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H100 V5.6 C100 8 97.6 7.6 97.6 10 V90 C97.6 92.4 100 92 100 94.4 V100 H0 V94.4 C0 92 2.4 92.4 2.4 90 V10 C2.4 7.6 0 8 0 5.6 Z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H100 V5.6 C100 8 97.6 7.6 97.6 10 C99.1 32 99.1 68 97.6 90 C97.6 92.4 100 92 100 94.4 V100 H0 V94.4 C0 92 2.4 92.4 2.4 90 C0.9 68 0.9 32 2.4 10 C2.4 7.6 0 8 0 5.6 Z' fill='%23000'/%3E%3C/svg%3E"),
     conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg);
   mask-position:
     0 0,
@@ -259,20 +269,20 @@
   color: rgb(255 255 255 / 0.88);
 }
 
-/* Left-edge specular glint (placed just inside edge so it never splits the 3D seam) */
+/* Left-edge cylindrical specular glint */
 .skin::before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    transparent 3.8%,
-    rgb(255 255 255 / 0.58) 5.2%,
-    rgb(255 255 255 / 0.22) 7.4%,
+    transparent 1.6%,
+    rgb(255 255 255 / 0.56) 3.4%,
+    rgb(255 255 255 / 0.22) 6.2%,
     transparent 11.5%
   );
-  -webkit-mask-image: linear-gradient(transparent 7%, #000 13% 48%, transparent 84%);
-  mask-image: linear-gradient(transparent 7%, #000 13% 48%, transparent 84%);
+  -webkit-mask-image: linear-gradient(transparent 7%, #000 13% 62%, transparent 90%);
+  mask-image: linear-gradient(transparent 7%, #000 13% 62%, transparent 90%);
   transform: translateX(var(--gx));
   opacity: calc(var(--gl) * var(--shine-power));
   pointer-events: none;
@@ -521,38 +531,77 @@
 
 .orb-face .eye {
   position: absolute;
-  top: 43%;
-  width: 13.5%;
-  height: 13.5%;
+  top: 44%;
+  width: 9.5%;
+  height: 12.2%;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2.5px solid #18181b;
+  background: #1b1722;
   display: grid;
   place-items: center;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
   transition: transform 0.14s ease;
 }
 
 .orb-face .eye.left {
-  left: 33%;
+  left: 36.5%;
 }
 
 .orb-face .eye.right {
-  left: 53%;
+  left: 53.5%;
 }
 
 .orb-face .pupil {
-  width: 52%;
-  height: 52%;
-  border-radius: 50%;
-  background: #18181b;
+  position: relative;
+  width: 100%;
+  height: 100%;
   transition: transform 0.08s ease-out;
+}
+
+.orb-face .pupil::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 20%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.orb-face .pupil::after {
+  content: '';
+  position: absolute;
+  right: 22%;
+  bottom: 22%;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+}
+
+.orb-face .cheek {
+  position: absolute;
+  top: 56%;
+  width: 11%;
+  height: 6.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(251 113 133 / 0.72), transparent 72%);
+  transition: opacity 0.14s ease;
+}
+
+.orb-face .cheek.left {
+  left: 29%;
+}
+
+.orb-face .cheek.right {
+  left: 60%;
 }
 
 .orb-face .smile {
   position: absolute;
-  left: 41%;
-  top: 56%;
-  width: 18%;
+  left: 44.5%;
+  top: 54.5%;
+  width: 11%;
 }
 
 .orb-face .ouch {
@@ -583,6 +632,7 @@
   transform: scaleY(0);
 }
 
+.pack.held .cheek,
 .pack.held .smile {
   opacity: 0;
 }
