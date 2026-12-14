@@ -60,6 +60,7 @@ export class HoloPack {
   private isAutoTearing = false;
   private shineIntensity: number;
   private flipDuration: number;
+  private revealDuration: number;
   private embedded: boolean;
 
   // Spin / inspect angles
@@ -90,6 +91,7 @@ export class HoloPack {
     this.embedded = Boolean(options.embedded);
     this.shineIntensity = Math.max(0, Math.min(1, options.shineIntensity ?? 0.65));
     this.flipDuration = Math.max(450, Math.min(2400, options.flipDuration ?? 1250));
+    this.revealDuration = Math.max(400, Math.min(2200, options.revealDuration ?? 1050));
 
     this.sound = new PackSoundEngine(!(options.soundEnabled ?? true));
     this.confetti = new ConfettiCanvas();
@@ -162,6 +164,15 @@ export class HoloPack {
       this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
       this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
     }
+  }
+
+  public getRevealDuration(): number {
+    return this.revealDuration;
+  }
+
+  public setRevealDuration(ms: number): void {
+    this.revealDuration = Math.max(400, Math.min(2200, Math.round(ms)));
+    this.applyRevealVars();
   }
 
   public setTheme(themeId: string): void {
@@ -1286,6 +1297,9 @@ export class HoloPack {
       '#ffffff',
     ]);
 
+    const revealDelay = Math.round(this.revealDuration * 0.78);
+    const flipDelay = Math.round(this.revealDuration * 0.38);
+
     const revealTimer = window.setTimeout(() => {
       this.stageEl.dataset.phase = 'fan';
       this.setState('revealed');
@@ -1306,11 +1320,20 @@ export class HoloPack {
           cardEls.forEach((el) => el.classList.add('flip-done'));
         }, this.cardOrder.length * flipStep + this.flipDuration + 60);
         this.timers.push(flipDoneTimer);
-      }, 140);
+      }, flipDelay);
       this.timers.push(flipTimer);
-    }, 460);
+    }, revealDelay);
 
     this.timers.push(revealTimer);
+  }
+
+  private applyRevealVars(): void {
+    if (!this.stageEl) return;
+    this.stageEl.style.setProperty('--pack-drop-dur', `${Math.round(this.revealDuration * 0.82)}ms`);
+    this.stageEl.style.setProperty('--rise-dur', `${Math.round(this.revealDuration * 0.9)}ms`);
+    this.stageEl.style.setProperty('--rise-step', `${Math.round(this.revealDuration * 0.055)}ms`);
+    this.stageEl.style.setProperty('--fan-dur', `${this.revealDuration}ms`);
+    this.stageEl.style.setProperty('--fan-step', `${Math.round(this.revealDuration * 0.085)}ms`);
   }
 
   private applyThemeVars(): void {
@@ -1320,6 +1343,7 @@ export class HoloPack {
     this.stageEl.style.setProperty('--shine-power', this.shineIntensity.toFixed(2));
     this.stageEl.style.setProperty('--flip-dur', `${this.flipDuration}ms`);
     this.stageEl.style.setProperty('--spin-dur', `${Math.round(this.flipDuration * 1.2)}ms`);
+    this.applyRevealVars();
   }
 
   private escapeHtml(raw: string): string {

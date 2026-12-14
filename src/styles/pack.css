@@ -25,6 +25,11 @@
   --shine-power: 0.65;
   --flip-dur: 1250ms;
   --spin-dur: 1500ms;
+  --pack-drop-dur: 860ms;
+  --rise-dur: 945ms;
+  --rise-step: 58ms;
+  --fan-dur: 1050ms;
+  --fan-step: 89ms;
   --ph: min(420px, 58vh, 58svh, 120vw);
   --pw: calc(var(--ph) * 0.69);
   --crimp: calc(var(--ph) * 0.068);
@@ -164,8 +169,8 @@
   pointer-events: none;
   animation: none;
   transition:
-    transform 0.52s cubic-bezier(0.32, 0, 0.2, 1),
-    opacity 0.36s ease 0.14s;
+    transform var(--pack-drop-dur) cubic-bezier(0.32, 0, 0.2, 1),
+    opacity calc(var(--pack-drop-dur) * 0.7) ease calc(var(--pack-drop-dur) * 0.24);
 }
 
 .stage[data-state='revealed'] .pack {
@@ -996,9 +1001,9 @@
     rotateZ(calc(var(--fan-offset) * 1.4deg))
     scale(0.82);
   transition:
-    transform 0.52s var(--spring),
-    opacity 0.26s ease;
-  transition-delay: calc(var(--pop-order) * 28ms);
+    transform var(--rise-dur) var(--spring),
+    opacity calc(var(--rise-dur) * 0.5) ease;
+  transition-delay: calc(var(--pop-order) * var(--rise-step));
 }
 
 /* Beat 2: Cards fan smoothly outward from the center stack */
@@ -1010,10 +1015,18 @@
     rotateZ(calc(var(--fan-offset) * 2.2deg))
     scale(0.74);
   transition:
-    transform 0.64s var(--spring),
-    opacity 0.32s ease,
+    transform var(--fan-dur) var(--spring),
+    opacity 0.36s ease,
     z-index 0s;
-  transition-delay: calc(var(--pop-order) * 45ms);
+  transition-delay: calc(var(--pop-order) * var(--fan-step));
+}
+
+.stage[data-state='revealed'] .card.flip-done {
+  transition:
+    transform 0.38s var(--spring),
+    opacity 0.25s ease,
+    z-index 0s;
+  transition-delay: 0ms;
 }
 
 .stage[data-state='revealed'] .card:hover {

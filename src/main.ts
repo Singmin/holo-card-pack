@@ -23,6 +23,7 @@ const pack = new HoloPack(stageHost, {
   soundEnabled: true,
   shineIntensity: 0.65,
   flipDuration: 1250,
+  revealDuration: 1050,
   onStateChange(state) {
     currentState = state;
     if (state !== 'revealed') hasFocus = false;
@@ -136,6 +137,36 @@ shineSlider.addEventListener('input', () => {
 
 shineRow.append(shineLabel, shineSlider, shineVal);
 
+// Pop / reveal choreography speed control
+const popRow = document.createElement('label');
+popRow.className = 'tune-row';
+const popLabel = document.createElement('span');
+popLabel.className = 'tune-label';
+popLabel.textContent = 'Pop';
+
+const formatSec = (ms: number): string => `${(ms / 1000).toFixed(2).replace(/0$/, '')}s`;
+
+const popSlider = document.createElement('input');
+popSlider.type = 'range';
+popSlider.className = 'tune-slider';
+popSlider.min = '450';
+popSlider.max = '2000';
+popSlider.step = '50';
+popSlider.value = String(pack.getRevealDuration());
+popSlider.setAttribute('aria-label', 'Card pop and fan duration');
+
+const popVal = document.createElement('span');
+popVal.className = 'tune-val';
+popVal.textContent = formatSec(pack.getRevealDuration());
+
+popSlider.addEventListener('input', () => {
+  const ms = Number(popSlider.value);
+  pack.setRevealDuration(ms);
+  popVal.textContent = formatSec(ms);
+});
+
+popRow.append(popLabel, popSlider, popVal);
+
 // Flip duration control
 const flipRow = document.createElement('label');
 flipRow.className = 'tune-row';
@@ -152,8 +183,6 @@ flipSlider.step = '50';
 flipSlider.value = String(pack.getFlipDuration());
 flipSlider.setAttribute('aria-label', 'Card flip duration');
 
-const formatSec = (ms: number): string => `${(ms / 1000).toFixed(2).replace(/0$/, '')}s`;
-
 const flipVal = document.createElement('span');
 flipVal.className = 'tune-val';
 flipVal.textContent = formatSec(pack.getFlipDuration());
@@ -165,7 +194,7 @@ flipSlider.addEventListener('input', () => {
 });
 
 flipRow.append(flipLabel, flipSlider, flipVal);
-tunePanel.append(shineRow, flipRow);
+tunePanel.append(shineRow, popRow, flipRow);
 
 let tuneOpen = true;
 tuneBtn.addEventListener('click', () => {
