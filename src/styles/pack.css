@@ -923,6 +923,8 @@
   --card-i: 0;
   --fan-offset: 0;
   --pop-order: 0;
+  --flip-delay: 0ms;
+  --flip-y: 180deg;
   --edge: #94661a;
   --face-bg: linear-gradient(165deg, #fdfcf9, #ebe8e1);
   --text: #141414;
@@ -948,6 +950,40 @@
     z-index 0s;
 }
 
+/* Inner 3D Rotator (handles 180deg reveal flip, hover tilt, and 360deg focus spin) */
+.card-rotator {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--flip-y)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.78s cubic-bezier(0.22, 1.18, 0.36, 1);
+  transition-delay: var(--flip-delay);
+}
+
+.card.is-flipped {
+  --flip-y: 0deg;
+}
+
+.card.flip-done .card-rotator {
+  transition-delay: 0ms;
+}
+
+.card.is-tilting .card-rotator {
+  transition: transform 0.08s ease-out;
+  transition-delay: 0ms;
+}
+
+.card.is-focused {
+  --flip-y: 360deg;
+}
+
+.card.is-focus-spinning .card-rotator {
+  transition: transform 0.88s cubic-bezier(0.18, 1.14, 0.32, 1);
+  transition-delay: 0ms;
+}
+
 /* Beat 1: Cards pop upward out of the retreating pack as a tight center stack */
 .stage[data-phase='rise'] .card {
   opacity: 1;
@@ -970,9 +1006,7 @@
     translateX(calc(var(--fan-offset) * (var(--cw) * 0.69)))
     translateY(calc(var(--fan-offset) * var(--fan-offset) * 9px - 10px))
     rotateZ(calc(var(--fan-offset) * 2.2deg))
-    scale(0.74)
-    rotateX(var(--rx))
-    rotateY(var(--ry));
+    scale(0.74);
   transition:
     transform 0.64s var(--spring),
     opacity 0.32s ease,
@@ -988,9 +1022,7 @@
     translateY(calc(var(--fan-offset) * var(--fan-offset) * 9px - 28px))
     translateZ(50px)
     rotateZ(calc(var(--fan-offset) * 1deg))
-    scale(0.84)
-    rotateX(var(--rx))
-    rotateY(var(--ry));
+    scale(0.84);
 }
 
 .stage[data-state='revealed'] .card.is-focused {
@@ -998,18 +1030,68 @@
   left: 50%;
   top: 50%;
   z-index: 40;
+  transition:
+    transform 0.62s cubic-bezier(0.2, 1.12, 0.32, 1),
+    opacity 0.25s ease,
+    z-index 0s;
   transition-delay: 0ms;
   transform:
     translate(-50%, -50%)
     translateZ(110px)
     scale(1.18)
-    rotateZ(0deg)
-    rotateX(var(--rx))
-    rotateY(var(--ry));
+    rotateZ(0deg);
 }
 
 .card:focus-visible .face {
   box-shadow: 0 0 0 3px var(--ink);
+}
+
+/* Card Back Face */
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(155deg, #272d63 0%, #15193d 55%, #0b0d20 100%);
+  transform: rotateY(180deg) translateZ(4.5px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 6.5%;
+  display: flex;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 24px 36px -16px rgb(20 16 40 / 0.45);
+}
+
+.back-frame {
+  flex: 1;
+  border-radius: calc(var(--cw) * 0.032);
+  border: 1.5px solid rgb(244 213 126 / 0.65);
+  box-shadow: inset 0 0 0 3px rgb(15 18 48 / 0.8), inset 0 0 0 4px rgb(244 213 126 / 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 45%, rgb(99 102 241 / 0.22), transparent 68%);
+}
+
+.back-crest {
+  width: 54%;
+  aspect-ratio: 1;
+}
+
+.back-crest svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45));
+}
+
+.back-wordmark {
+  font: 800 calc(var(--cw) * 0.085) / 1 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  color: #f4d57e;
+  opacity: 0.9;
 }
 
 /* 3 Stacked Edge Slabs */
@@ -1043,7 +1125,10 @@
   container-type: inline-size;
   isolation: isolate;
   overflow: hidden;
+  transform: translateZ(0.1px);
   transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Art Window */
@@ -1074,7 +1159,7 @@
   transition: opacity 0.6s ease;
 }
 
-.stage[data-state='revealed'] .drop {
+.stage[data-state='revealed'] .card.is-flipped .drop {
   opacity: 0.75;
 }
 
@@ -1088,7 +1173,7 @@
   transition: transform 0.7s var(--spring);
 }
 
-.stage[data-state='revealed'] .pop {
+.stage[data-state='revealed'] .card.is-flipped .pop {
   transform: translateZ(calc(var(--cw) * 0.12));
 }
 
@@ -1489,18 +1574,18 @@
     position: relative;
     flex: 0 0 auto;
     scroll-snap-align: center;
-    transform: scale(0.86) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: scale(0.86);
   }
 
   .stage[data-state='revealed'] .card:hover {
-    transform: translateY(-8px) scale(0.9) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: translateY(-8px) scale(0.9);
   }
 
   .stage[data-state='revealed'] .card.is-focused {
     position: fixed;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%) translateZ(110px) scale(1.06) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: translate(-50%, -50%) translateZ(110px) scale(1.06);
   }
 
   .hud-top {

@@ -637,6 +637,7 @@ export class HoloPack {
       el.style.setProperty('--card-i', String(index));
       el.style.setProperty('--fan-offset', String(offset));
       el.style.setProperty('--pop-order', String(index));
+      el.style.setProperty('--flip-delay', `${index * 85}ms`);
       el.style.setProperty('--edge', card.edgeColor);
       el.style.setProperty('--face-bg', card.frameBg);
       el.style.setProperty('--text', card.textColor);
@@ -648,31 +649,52 @@ export class HoloPack {
       el.style.setProperty('--hyp', '0');
 
       el.innerHTML = `
-        <div class="slab s1" aria-hidden="true"></div>
-        <div class="slab s2" aria-hidden="true"></div>
-        <div class="slab s3" aria-hidden="true"></div>
-        <div class="face">
-          <div class="win" style="background: var(--win-bg);">
-            <div class="drop" aria-hidden="true"></div>
-            <div class="pop">${card.artworkSvg}</div>
-          </div>
-          <div class="card-meta">
-            <div class="card-head">
-              <span class="name">${this.escapeHtml(card.title)}</span>
-              <span class="type">${this.escapeHtml(card.badge)}</span>
+        <div class="card-rotator">
+          <div class="slab s1" aria-hidden="true"></div>
+          <div class="slab s2" aria-hidden="true"></div>
+          <div class="slab s3" aria-hidden="true"></div>
+          <div class="back" aria-hidden="true">
+            <div class="back-frame">
+              <div class="back-crest">
+                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="cbGold-${index}" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fff8d6"/>
+                      <stop offset="50%" stop-color="#f4d57e"/>
+                      <stop offset="100%" stop-color="#c38a26"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="url(#cbGold-${index})" stroke-width="1.4" stroke-dasharray="3 4" opacity="0.62"/>
+                  <circle cx="60" cy="60" r="32" fill="rgba(255,255,255,0.05)" stroke="url(#cbGold-${index})" stroke-width="1.6"/>
+                  <path d="M60 28 C64 28, 69 48, 74 53 C79 58, 92 56, 92 60 C92 64, 79 62, 74 67 C69 72, 64 92, 60 92 C56 92, 51 72, 46 67 C41 62, 28 64, 28 60 C28 56, 41 58, 46 53 C51 48, 56 28, 60 28 Z" fill="url(#cbGold-${index})"/>
+                </svg>
+              </div>
+              <span class="back-wordmark">holo</span>
             </div>
-            <div class="sub">${this.escapeHtml(card.subtitle)}</div>
-            <p class="desc">${this.escapeHtml(card.description)}</p>
-            <div class="rule" aria-hidden="true"></div>
-            <div class="card-foot">
-              <span class="no">${this.escapeHtml(card.number)}</span>
-              <span class="rar">${RARITY_LABELS[card.rarity]}</span>
-            </div>
           </div>
-          <div class="sunburst" aria-hidden="true"></div>
-          <div class="holo" aria-hidden="true"></div>
-          <div class="glare" aria-hidden="true"></div>
-          <div class="glaze" aria-hidden="true"></div>
+          <div class="face">
+            <div class="win" style="background: var(--win-bg);">
+              <div class="drop" aria-hidden="true"></div>
+              <div class="pop">${card.artworkSvg}</div>
+            </div>
+            <div class="card-meta">
+              <div class="card-head">
+                <span class="name">${this.escapeHtml(card.title)}</span>
+                <span class="type">${this.escapeHtml(card.badge)}</span>
+              </div>
+              <div class="sub">${this.escapeHtml(card.subtitle)}</div>
+              <p class="desc">${this.escapeHtml(card.description)}</p>
+              <div class="rule" aria-hidden="true"></div>
+              <div class="card-foot">
+                <span class="no">${this.escapeHtml(card.number)}</span>
+                <span class="rar">${RARITY_LABELS[card.rarity]}</span>
+              </div>
+            </div>
+            <div class="sunburst" aria-hidden="true"></div>
+            <div class="holo" aria-hidden="true"></div>
+            <div class="glare" aria-hidden="true"></div>
+            <div class="glaze" aria-hidden="true"></div>
+          </div>
         </div>
       `;
 
@@ -923,7 +945,7 @@ export class HoloPack {
       cardEl.style.setProperty('--rx', `${(-ny * tiltScale).toFixed(2)}deg`);
       cardEl.style.setProperty('--ry', `${(nx * tiltScale).toFixed(2)}deg`);
       cardEl.style.setProperty('--hyp', hyp.toFixed(3));
-      cardEl.classList.add('glad');
+      cardEl.classList.add('glad', 'is-tilting');
     });
 
     cardEl.addEventListener('pointerleave', () => {
@@ -932,7 +954,7 @@ export class HoloPack {
       cardEl.style.setProperty('--rx', '0deg');
       cardEl.style.setProperty('--ry', '0deg');
       cardEl.style.setProperty('--hyp', '0');
-      cardEl.classList.remove('glad');
+      cardEl.classList.remove('glad', 'is-tilting');
     });
 
     cardEl.addEventListener('click', (e: MouseEvent) => {
@@ -955,11 +977,22 @@ export class HoloPack {
   }
 
   private setFocusedCard(cardId: string | null): void {
+    const prevId = this.focusedCardId;
     this.focusedCardId = cardId;
     const cardEls = this.cardsFanEl.querySelectorAll<HTMLElement>('.card');
     cardEls.forEach((el) => {
-      const isMatch = cardId !== null && el.dataset.cardId === cardId;
+      const id = el.dataset.cardId ?? '';
+      const isMatch = cardId !== null && id === cardId;
+      const wasMatch = prevId !== null && id === prevId;
       el.classList.toggle('is-focused', isMatch);
+      if (isMatch || wasMatch) {
+        el.classList.remove('is-tilting');
+        el.classList.add('is-focus-spinning');
+        const spinTimer = window.setTimeout(() => {
+          el.classList.remove('is-focus-spinning');
+        }, 900);
+        this.timers.push(spinTimer);
+      }
     });
     this.focusBackdropEl.classList.toggle('is-active', cardId !== null);
     this.cardsFanEl.classList.toggle('has-focus', cardId !== null);
@@ -1240,12 +1273,24 @@ export class HoloPack {
     const revealTimer = window.setTimeout(() => {
       this.stageEl.dataset.phase = 'fan';
       this.setState('revealed');
-      this.cardOrder.forEach((card, idx) => {
-        const popTimer = window.setTimeout(() => {
-          this.sound.playCardPop(idx, card.rarity);
-        }, idx * 55);
-        this.timers.push(popTimer);
-      });
+
+      const flipTimer = window.setTimeout(() => {
+        const cardEls = this.cardsFanEl.querySelectorAll<HTMLElement>('.card');
+        cardEls.forEach((el) => el.classList.add('is-flipped'));
+
+        this.cardOrder.forEach((card, idx) => {
+          const popTimer = window.setTimeout(() => {
+            this.sound.playCardPop(idx, card.rarity);
+          }, idx * 85);
+          this.timers.push(popTimer);
+        });
+
+        const flipDoneTimer = window.setTimeout(() => {
+          cardEls.forEach((el) => el.classList.add('flip-done'));
+        }, this.cardOrder.length * 85 + 800);
+        this.timers.push(flipDoneTimer);
+      }, 140);
+      this.timers.push(flipTimer);
     }, 460);
 
     this.timers.push(revealTimer);
