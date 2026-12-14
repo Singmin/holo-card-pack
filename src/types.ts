@@ -41,6 +41,9 @@ export interface CardItem {
   rarity: CardRarity;
   description: string;
   example?: string;
+  exampleZh?: string;
+  mnemonic?: string;
+  synonyms?: string[];
   edgeColor: string;
   frameBg: string;
   textColor: string;

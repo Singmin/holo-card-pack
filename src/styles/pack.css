@@ -986,6 +986,10 @@
   --flip-y: 360deg;
 }
 
+.card.is-focused.is-back-shown {
+  --flip-y: 540deg;
+}
+
 .card.is-focus-spinning .card-rotator {
   transition: transform var(--spin-dur) cubic-bezier(0.18, 1.12, 0.32, 1);
   transition-delay: 0ms;
@@ -1075,6 +1079,199 @@
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.22),
     0 24px 36px -16px rgb(20 16 40 / 0.45);
+}
+
+.back-crest-wrap {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.back-study {
+  display: none;
+}
+
+.card.is-focused.has-study-back .back {
+  padding: 0;
+  background: var(--face-bg);
+  color: var(--text);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.card.is-focused.has-study-back .back-crest-wrap {
+  display: none;
+}
+
+.card.is-focused.has-study-back .back-study {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 7.5% 7.5% 6.5%;
+  gap: 2.6cqw;
+  box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.06);
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .back-study {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+
+.study-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.study-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  min-width: 0;
+}
+
+.study-title-row {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  flex-wrap: wrap;
+}
+
+.study-word {
+  font: 800 8.2cqw / 1.08 -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.study-ipa {
+  font: 500 4.2cqw / 1.2 system-ui, sans-serif;
+  opacity: 0.62;
+}
+
+.study-speak-btn {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  width: 11.5cqw;
+  height: 11.5cqw;
+  border-radius: 50%;
+  border: 0;
+  background: rgb(20 20 20 / 0.08);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.study-speak-btn:hover {
+  transform: scale(1.08);
+  background: rgb(20 20 20 / 0.14);
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-speak-btn {
+  background: rgb(255 255 255 / 0.14);
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-speak-btn:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.study-card-box {
+  padding: 3.6cqw 4.2cqw;
+  border-radius: 3.4cqw;
+  background: rgb(20 20 20 / 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-card-box {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.study-kicker {
+  font: 700 3.3cqw / 1 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 0.56;
+}
+
+.study-ex-en {
+  margin: 0;
+  font: 500 4.2cqw / 1.42 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+}
+
+.study-hl {
+  background: rgb(20 20 20 / 0.1);
+  color: inherit;
+  padding: 0 1.1cqw;
+  border-radius: 1.2cqw;
+  font-weight: 700;
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-hl {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.study-ex-zh {
+  margin: 0;
+  font: 400 3.9cqw / 1.45 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  opacity: 0.78;
+}
+
+.study-mnemonic {
+  margin: 0;
+  font: 400 3.8cqw / 1.45 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  opacity: 0.86;
+}
+
+.study-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8cqw;
+}
+
+.study-tag {
+  padding: 1.4cqw 3cqw;
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.065);
+  font: 600 3.5cqw / 1 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  opacity: 0.84;
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-tag {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.study-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding-top: 1cqw;
+}
+
+.study-master-btn {
+  position: relative;
+  z-index: 5;
+  border: 0;
+  padding: 2cqw 3.8cqw;
+  border-radius: 999px;
+  background: var(--text);
+  color: #f7f5f0;
+  font: 600 3.5cqw / 1 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.study-master-btn:hover {
+  transform: scale(1.04);
+  opacity: 0.92;
+}
+
+:is(.rarity-holo, .rarity-sr, .rarity-ssr, .rarity-ur) .study-master-btn {
+  color: #131426;
 }
 
 .back-frame {

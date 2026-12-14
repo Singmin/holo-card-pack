@@ -475,7 +475,7 @@ function syncSoundIcon(): void {
 function syncBottomHud(): void {
   if (currentState === 'revealed') {
     hintEl.textContent = hasFocus
-      ? 'Move pointer to inspect holo · ← → switch · Click or Esc to close'
+      ? '点击卡片翻面看双语详解 · ← → 切换 · 点击空白处收起'
       : 'Hover to tilt · Click card to inspect · ← → switch';
     reopenBtn.style.display = hasFocus ? 'none' : 'inline-flex';
   } else {

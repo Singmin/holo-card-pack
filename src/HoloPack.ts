@@ -41,6 +41,7 @@ export class HoloPack {
   private preset: PackPreset;
   private state: PackState = 'sealed';
   private focusedCardId: string | null = null;
+  private flippedBackCardId: string | null = null;
   private cardOrder: CardItem[] = [];
 
   private sound: PackSoundEngine;
@@ -209,6 +210,9 @@ export class HoloPack {
         el.classList.add('is-flipped', 'flip-done');
         if (this.focusedCardId && el.dataset.cardId === this.focusedCardId) {
           el.classList.add('is-focused');
+          if (this.flippedBackCardId === el.dataset.cardId) {
+            el.classList.add('is-back-shown');
+          }
         }
       });
     }
@@ -292,6 +296,7 @@ export class HoloPack {
     this.isAutoTearing = false;
     this.tearProgress = 0;
     this.tearDirection = 'ltr';
+    this.flippedBackCardId = null;
     this.spinRx = 0;
     this.spinRy = 0;
     this.targetRx = 0;
@@ -745,8 +750,9 @@ export class HoloPack {
       const baseLayout: CardLayout = card.layout ?? 'illustrated';
       const layout: CardLayout =
         baseLayout === 'illustrated' ? 'illustrated' : (this.cardLayoutOverride ?? baseLayout);
+      const hasStudyBack = Boolean(card.exampleZh || card.mnemonic || card.synonyms?.length);
       const el = document.createElement('article');
-      el.className = `card rarity-${card.rarity} card-${layout}`;
+      el.className = `card rarity-${card.rarity} card-${layout}${hasStudyBack ? ' has-study-back' : ''}`;
       el.dataset.cardId = card.id;
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
@@ -871,29 +877,76 @@ export class HoloPack {
         `;
       }
 
+      const synonymsHtml = (card.synonyms ?? [])
+        .map((s) => `<span class="study-tag">${this.escapeHtml(s)}</span>`)
+        .join('');
+      const studyBackHtml = hasStudyBack
+        ? `
+          <div class="back-study">
+            <div class="study-head">
+              <div class="study-title-wrap">
+                <div class="study-title-row">
+                  <span class="study-word">${this.escapeHtml(card.title)}</span>
+                  <span class="em-pos">${this.escapeHtml(card.badge)}</span>
+                </div>
+                <span class="study-ipa">${this.escapeHtml(card.subtitle)}</span>
+              </div>
+              <button type="button" class="study-speak-btn" aria-label="发音 ${this.escapeHtml(card.title)}" title="朗读单词与例句">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+            </div>
+            <div class="study-card-box">
+              <span class="study-kicker">双语例句</span>
+              <p class="study-ex-en">${this.highlightWordInSentence(card.example ?? card.title, card.title)}</p>
+              ${card.exampleZh ? `<p class="study-ex-zh">${this.escapeHtml(card.exampleZh)}</p>` : ''}
+            </div>
+            ${
+              card.mnemonic
+                ? `<div class="study-card-box">
+                    <span class="study-kicker">记忆助记</span>
+                    <p class="study-mnemonic">${this.escapeHtml(card.mnemonic)}</p>
+                  </div>`
+                : ''
+            }
+            ${synonymsHtml ? `<div class="study-tags" aria-label="近义词">${synonymsHtml}</div>` : ''}
+            <div class="study-foot">
+              <div class="ed-meter" aria-label="Mastery ${mastery} of 5">${meterHtml}</div>
+              <button type="button" class="study-master-btn">${mastery >= 5 ? '✓ 已掌握' : '熟练度 +1'}</button>
+            </div>
+          </div>
+        `
+        : '';
+
       el.innerHTML = `
         <div class="card-rotator">
           <div class="slab s1" aria-hidden="true"></div>
           <div class="slab s2" aria-hidden="true"></div>
           <div class="slab s3" aria-hidden="true"></div>
-          <div class="back" aria-hidden="true">
-            <div class="back-frame">
-              <div class="back-crest">
-                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="cbGold-${index}" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#fff8d6"/>
-                      <stop offset="50%" stop-color="#f4d57e"/>
-                      <stop offset="100%" stop-color="#c38a26"/>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="60" cy="60" r="44" fill="none" stroke="url(#cbGold-${index})" stroke-width="1.4" stroke-dasharray="3 4" opacity="0.62"/>
-                  <circle cx="60" cy="60" r="32" fill="rgba(255,255,255,0.05)" stroke="url(#cbGold-${index})" stroke-width="1.6"/>
-                  <path d="M60 28 C64 28, 69 48, 74 53 C79 58, 92 56, 92 60 C92 64, 79 62, 74 67 C69 72, 64 92, 60 92 C56 92, 51 72, 46 67 C41 62, 28 64, 28 60 C28 56, 41 58, 46 53 C51 48, 56 28, 60 28 Z" fill="url(#cbGold-${index})"/>
-                </svg>
+          <div class="back">
+            <div class="back-crest-wrap" aria-hidden="true">
+              <div class="back-frame">
+                <div class="back-crest">
+                  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="cbGold-${index}" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fff8d6"/>
+                        <stop offset="50%" stop-color="#f4d57e"/>
+                        <stop offset="100%" stop-color="#c38a26"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="url(#cbGold-${index})" stroke-width="1.4" stroke-dasharray="3 4" opacity="0.62"/>
+                    <circle cx="60" cy="60" r="32" fill="rgba(255,255,255,0.05)" stroke="url(#cbGold-${index})" stroke-width="1.6"/>
+                    <path d="M60 28 C64 28, 69 48, 74 53 C79 58, 92 56, 92 60 C92 64, 79 62, 74 67 C69 72, 64 92, 60 92 C56 92, 51 72, 46 67 C41 62, 28 64, 28 60 C28 56, 41 58, 46 53 C51 48, 56 28, 60 28 Z" fill="url(#cbGold-${index})"/>
+                  </svg>
+                </div>
+                <span class="back-wordmark">holo</span>
               </div>
-              <span class="back-wordmark">holo</span>
             </div>
+            ${studyBackHtml}
           </div>
           <div class="face">
             ${faceInner}
@@ -1164,21 +1217,62 @@ export class HoloPack {
       cardEl.classList.remove('glad', 'is-tilting');
     });
 
+    const activateCard = () => {
+      this.sound.playCardFocus();
+      if (this.focusedCardId === card.id && cardEl.classList.contains('has-study-back')) {
+        this.toggleFocusedCardBack(card.id);
+        return;
+      }
+      const nextId = this.focusedCardId === card.id ? null : card.id;
+      this.setFocusedCard(nextId);
+    };
+
+    const speakBtn = cardEl.querySelector<HTMLButtonElement>('.study-speak-btn');
+    if (speakBtn) {
+      speakBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      speakBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+      });
+      speakBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const phrase = card.example ? `${card.title}. ${card.example.replace(/^"|"$/g, '')}` : card.title;
+        this.speakWord(phrase);
+      });
+    }
+
+    const masterBtn = cardEl.querySelector<HTMLButtonElement>('.study-master-btn');
+    if (masterBtn) {
+      masterBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      masterBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+      });
+      masterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const current = Math.max(0, Math.min(5, card.mastery ?? 1));
+        const next = current >= 5 ? 1 : current + 1;
+        card.mastery = next;
+        cardEl.querySelectorAll('.ed-meter').forEach((meter) => {
+          meter.setAttribute('aria-label', `Mastery ${next} of 5`);
+          meter.querySelectorAll('.ed-seg').forEach((seg, idx) => {
+            seg.classList.toggle('is-on', idx < next);
+          });
+        });
+        masterBtn.textContent = next >= 5 ? '✓ 已掌握' : '熟练度 +1';
+        this.sound.playCardFocus();
+      });
+    }
+
     cardEl.addEventListener('click', (e: MouseEvent) => {
       if (this.state !== 'revealed') return;
       e.stopPropagation();
-      this.sound.playCardFocus();
-      const nextId = this.focusedCardId === card.id ? null : card.id;
-      this.setFocusedCard(nextId);
+      activateCard();
     });
 
     cardEl.addEventListener('keydown', (e: KeyboardEvent) => {
       if (this.state !== 'revealed') return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        this.sound.playCardFocus();
-        const nextId = this.focusedCardId === card.id ? null : card.id;
-        this.setFocusedCard(nextId);
+        activateCard();
       }
     });
   }
@@ -1186,11 +1280,13 @@ export class HoloPack {
   private setFocusedCard(cardId: string | null): void {
     const prevId = this.focusedCardId;
     this.focusedCardId = cardId;
+    this.flippedBackCardId = null;
     const cardEls = this.cardsFanEl.querySelectorAll<HTMLElement>('.card');
     cardEls.forEach((el) => {
       const id = el.dataset.cardId ?? '';
       const isMatch = cardId !== null && id === cardId;
       const wasMatch = prevId !== null && id === prevId;
+      el.classList.remove('is-back-shown');
       el.classList.toggle('is-focused', isMatch);
       if (isMatch || wasMatch) {
         el.classList.remove('is-tilting');
@@ -1209,6 +1305,21 @@ export class HoloPack {
       ? this.cardOrder.find((c) => c.id === cardId) ?? null
       : null;
     this.options.onCardSelect?.(selected);
+  }
+
+  private toggleFocusedCardBack(cardId: string): void {
+    const nextBack = this.flippedBackCardId === cardId ? null : cardId;
+    this.flippedBackCardId = nextBack;
+    const el = this.cardsFanEl.querySelector<HTMLElement>(`.card[data-card-id="${cardId}"]`);
+    if (!el) return;
+    el.classList.remove('is-tilting');
+    el.classList.add('is-focus-spinning');
+    el.classList.toggle('is-back-shown', nextBack !== null);
+    const spinMs = Math.round(this.flipDuration * 0.9) + 40;
+    const spinTimer = window.setTimeout(() => {
+      el.classList.remove('is-focus-spinning');
+    }, spinMs);
+    this.timers.push(spinTimer);
   }
 
   private updateTearVisuals(progress: number): void {
@@ -1579,6 +1690,29 @@ export class HoloPack {
           <circle cx="106" cy="74" r="68" fill="currentColor"/>
         </svg>`;
     }
+  }
+
+  private speakWord(text: string): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore speech synthesis errors on restricted platforms
+    }
+  }
+
+  private highlightWordInSentence(sentence: string, word: string): string {
+    const safeSentence = this.escapeHtml(sentence);
+    const safeWord = this.escapeHtml(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!safeWord) return safeSentence;
+    return safeSentence.replace(
+      new RegExp(`\\b(${safeWord})\\b`, 'gi'),
+      '<mark class="study-hl">$1</mark>'
+    );
   }
 
   private escapeHtml(raw: string): string {
