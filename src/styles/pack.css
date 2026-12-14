@@ -1955,29 +1955,67 @@
 }
 
 .card.rarity-ultra :is(.em-word, .pl-word),
-.card-embossed.rarity-gr .em-word {
+.card-embossed[data-card-id='solstice-b'] .em-word {
   color: #fff6d1;
   text-shadow:
     0 -1px 0 rgb(255 255 255 / 0.88),
     0 1px 0 #704808,
     0 2px 0 #4f3104,
     0 3px 0 #331e02,
-    0 8px 16px rgb(28 15 0 / 0.52);
+    0 8px 16px rgb(20 10 0 / 0.52);
 }
 
-.card-plaque.rarity-gr .pl-word {
-  color: #2a1b05;
+.card-plaque.rarity-gr .pl-word,
+.card-embossed.rarity-gr .em-word {
+  color: #3b2404;
   text-shadow:
-    0 -1px 0 rgb(255 250 220 / 0.85),
-    0 1px 0 rgb(115 78 12 / 0.28),
-    0 2px 0 rgb(95 62 8 / 0.16),
-    0 5px 12px rgb(60 36 0 / 0.2);
+    0 -1px 0 rgb(255 252 230 / 0.92),
+    0 1px 0 rgb(135 90 14 / 0.28),
+    0 2px 0 rgb(95 60 8 / 0.14),
+    0 5px 10px rgb(65 40 0 / 0.14);
 }
 
 .card-embossed.rarity-gr .em-ipa {
+  color: #5c3d0c;
+  opacity: 0.82;
+  text-shadow: none;
+}
+
+.card-embossed.rarity-gr .em-crystal {
+  box-shadow:
+    inset 0 3px 8px rgb(0 0 0 / 0.1),
+    inset 0 -2px 7px rgb(0 0 0 / 0.07),
+    inset 3px 0 7px rgb(0 0 0 / 0.08),
+    inset -3px 0 7px rgb(0 0 0 / 0.08),
+    inset calc((var(--px) - 50) * 0.09px) calc((var(--py) - 50) * 0.07px) 9px rgb(0 0 0 / 0.06);
+}
+
+.card-embossed.rarity-gr .em-deep-word {
+  color: rgb(80 48 0 / 0.1);
+}
+
+/* Scheme B (solstice-b): Gold outer frame + deep black-velvet inner window */
+.card-embossed[data-card-id='solstice-b'] .em-ipa {
   color: rgb(255 245 204 / 0.88);
   opacity: 0.92;
   text-shadow: 0 1px 3px rgb(28 15 0 / 0.45);
+}
+
+.card-embossed[data-card-id='solstice-b'] .em-win-motif {
+  color: rgb(255 235 160 / 0.22);
+}
+
+.card-embossed[data-card-id='solstice-b'] .em-crystal {
+  box-shadow:
+    inset 0 5px 12px rgb(0 0 0 / 0.22),
+    inset 0 -4px 10px rgb(0 0 0 / 0.18),
+    inset 5px 0 10px rgb(0 0 0 / 0.18),
+    inset -5px 0 10px rgb(0 0 0 / 0.18),
+    inset calc((var(--px) - 50) * 0.14px) calc((var(--py) - 50) * 0.12px) 10px rgb(0 0 0 / 0.12);
+}
+
+.card-embossed[data-card-id='solstice-b'] .em-deep-word {
+  color: rgb(0 0 0 / 0.24);
 }
 
 .card.rarity-fa :is(.em-word, .pl-word) {

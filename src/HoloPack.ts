@@ -731,8 +731,14 @@ export class HoloPack {
     this.cardsFanEl.querySelectorAll('.card').forEach((el) => el.remove());
     const total = this.cardOrder.length;
     const mid = (total - 1) / 2;
-    this.cardsFanEl.style.setProperty('--fan-step-x', total > 5 ? '0.50' : '0.69');
-    this.cardsFanEl.style.setProperty('--fan-scale', total > 5 ? '0.67' : '0.74');
+    this.cardsFanEl.style.setProperty(
+      '--fan-step-x',
+      total > 7 ? '0.44' : total > 5 ? '0.50' : '0.69'
+    );
+    this.cardsFanEl.style.setProperty(
+      '--fan-scale',
+      total > 7 ? '0.64' : total > 5 ? '0.67' : '0.74'
+    );
 
     this.cardOrder.forEach((card, index) => {
       const offset = index - mid;

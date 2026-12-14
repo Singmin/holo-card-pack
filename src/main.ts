@@ -242,7 +242,7 @@ const DEFAULT_TIER_HEX: Record<TierKey, TierHex> = {
   r: { bg: '#e8eff8', win: '#d5e4f5', ink: '#162234' },
   sr: { bg: '#2d2169', win: '#6346ff', ink: '#f2f3ff' },
   ssr: { bg: '#d9651c', win: '#ffba52', ink: '#fff8ef' },
-  gr: { bg: '#e3be58', win: '#9c7d22', ink: '#2a1b05' },
+  gr: { bg: '#e3be58', win: '#f2d374', ink: '#2a1b05' },
   fa: { bg: '#f2ecfa', win: '#d8ecff', ink: '#1c2038' },
   ur: { bg: '#15182e', win: '#24294d', ink: '#ffffff' },
 };
