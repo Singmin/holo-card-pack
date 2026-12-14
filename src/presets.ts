@@ -115,10 +115,10 @@ export const PACK_PRESETS: PackPreset[] = [
         motif: 'rings',
         description: 'n. 机缘巧合；意外之喜',
         example: '"Meeting an old friend in Tokyo was pure serendipity."',
-        edgeColor: '#8c1414',
-        frameBg: 'linear-gradient(155deg, #c81e2b 0%, #6b0c13 100%)',
-        textColor: '#fff5f2',
-        windowBg: 'radial-gradient(circle at 50% 40%, #ff4747 0%, #b8141f 52%, #47060a 100%)',
+        edgeColor: '#9c4310',
+        frameBg: 'linear-gradient(155deg, #d9651c 0%, #752a08 100%)',
+        textColor: '#fff8ef',
+        windowBg: 'radial-gradient(circle at 50% 40%, #ffba52 0%, #d45b13 52%, #4a1904 100%)',
       },
       {
         id: 'solstice',
@@ -132,11 +132,11 @@ export const PACK_PRESETS: PackPreset[] = [
         motif: 'diamond',
         description: 'n. 至日；夏至；冬至',
         example: '"Bonfires burned late into the summer solstice night."',
-        edgeColor: '#9b6e18',
+        edgeColor: '#9b7b1e',
         frameBg:
           'linear-gradient(140deg, #f5e5b0 0%, #d8ae48 34%, #faefc8 56%, #c49228 100%)',
         textColor: '#2a1b05',
-        windowBg: 'radial-gradient(circle at 50% 42%, #8a5b14 0%, #523308 58%, #2b1903 100%)',
+        windowBg: 'radial-gradient(circle at 50% 42%, #b8952e 0%, #7d6218 56%, #42330a 100%)',
       },
       {
         id: 'aurora',
