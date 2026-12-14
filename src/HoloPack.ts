@@ -1,0 +1,1168 @@
+import { ConfettiCanvas } from './confetti';
+import { PACK_PRESETS, PACK_THEMES } from './presets';
+import { PackSoundEngine } from './sound';
+import type { CardItem, HoloPackOptions, PackPreset, PackState, PackTheme } from './types';
+
+const SLICE_COUNT = 12;
+const TEAR_COMMIT_THRESHOLD = 0.85;
+
+const RARITY_LABELS: Record<CardItem['rarity'], string> = {
+  common: '● Common',
+  rare: '◆ Rare',
+  holo: '◆◆ Holo rare',
+  ultra: '★ Ultra rare',
+};
+
+interface TearPoint {
+  x: number; // 0..100%
+  y: number; // ~9.5..12.8%
+}
+
+export class HoloPack {
+  private container: HTMLElement;
+  private options: HoloPackOptions;
+  private theme: PackTheme;
+  private preset: PackPreset;
+  private state: PackState = 'sealed';
+  private focusedCardId: string | null = null;
+  private cardOrder: CardItem[] = [];
+
+  private sound: PackSoundEngine;
+  private confetti: ConfettiCanvas;
+
+  private stageEl!: HTMLElement;
+  private sceneEl!: HTMLElement;
+  private groundEl!: HTMLElement;
+  private packEl!: HTMLElement;
+  private frontSkinEl!: HTMLElement;
+  private lipEl!: HTMLElement;
+  private flapEl!: HTMLElement;
+  private flowEl!: HTMLElement;
+  private hitBtnEl!: HTMLButtonElement;
+  private pupilEls: HTMLElement[] = [];
+  private plyEls: HTMLElement[] = [];
+  private cardsFanEl!: HTMLElement;
+  private focusBackdropEl!: HTMLElement;
+
+  private tearPoints: TearPoint[] = [];
+  private tearProgress = 0;
+  private tearDirection: 'ltr' | 'rtl' = 'ltr';
+
+  // Interaction state
+  private dragMode: 'none' | 'tear' | 'spin' = 'none';
+  private activePointerId: number | null = null;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private dragStartTime = 0;
+  private dragMoved = false;
+  private isAutoTearing = false;
+  private shineIntensity: number;
+  private embedded: boolean;
+
+  // Spin / inspect angles
+  private spinRx = 0;
+  private spinRy = 0;
+  private targetRx = 0;
+  private targetRy = 0;
+  private spinRafId: number | null = null;
+
+  private autoTearRafId: number | null = null;
+  private timers: number[] = [];
+  private onKeyDownBound: (e: KeyboardEvent) => void;
+  private onWindowPointerMoveBound: (e: PointerEvent) => void;
+  private onWindowPointerUpBound: (e: PointerEvent) => void;
+
+  constructor(container: HTMLElement, options: HoloPackOptions = {}) {
+    this.container = container;
+    this.options = options;
+
+    this.theme =
+      options.customTheme ??
+      PACK_THEMES.find((t) => t.id === options.themeId) ??
+      PACK_THEMES[0];
+    this.preset =
+      options.customPack ??
+      PACK_PRESETS.find((p) => p.id === options.presetId) ??
+      PACK_PRESETS[0];
+    this.embedded = Boolean(options.embedded);
+    this.shineIntensity = Math.max(0, Math.min(1, options.shineIntensity ?? 0.65));
+
+    this.sound = new PackSoundEngine(!(options.soundEnabled ?? true));
+    this.confetti = new ConfettiCanvas();
+    this.cardOrder = [...this.preset.cards];
+    this.tearPoints = this.generateTearContour();
+
+    this.onKeyDownBound = (e: KeyboardEvent) => {
+      if (this.state !== 'revealed' || !this.focusedCardId) return;
+      if (e.key === 'Escape') {
+        this.setFocusedCard(null);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const currentIdx = this.cardOrder.findIndex((c) => c.id === this.focusedCardId);
+        if (currentIdx === -1) return;
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        const nextIdx = (currentIdx + delta + this.cardOrder.length) % this.cardOrder.length;
+        this.sound.playCardFocus();
+        this.setFocusedCard(this.cardOrder[nextIdx].id);
+      }
+    };
+    window.addEventListener('keydown', this.onKeyDownBound);
+
+    this.onWindowPointerMoveBound = (e: PointerEvent) => this.handleWindowPointerMove(e);
+    this.onWindowPointerUpBound = (e: PointerEvent) => this.handleWindowPointerUp(e);
+    window.addEventListener('pointermove', this.onWindowPointerMoveBound);
+    window.addEventListener('pointerup', this.onWindowPointerUpBound);
+    window.addEventListener('pointercancel', this.onWindowPointerUpBound);
+
+    this.render();
+  }
+
+  public getState(): PackState {
+    return this.state;
+  }
+
+  public getTheme(): PackTheme {
+    return this.theme;
+  }
+
+  public getPreset(): PackPreset {
+    return this.preset;
+  }
+
+  public isMuted(): boolean {
+    return this.sound.isMuted();
+  }
+
+  public setMuted(muted: boolean): void {
+    this.sound.setMuted(muted);
+  }
+
+  public getShineIntensity(): number {
+    return this.shineIntensity;
+  }
+
+  public setShineIntensity(value: number): void {
+    this.shineIntensity = Math.max(0, Math.min(1, value));
+    if (this.stageEl) {
+      this.stageEl.style.setProperty('--shine-power', this.shineIntensity.toFixed(2));
+    }
+  }
+
+  public setTheme(themeId: string): void {
+    const next = PACK_THEMES.find((t) => t.id === themeId);
+    if (!next) return;
+    this.setCustomTheme(next);
+  }
+
+  public setCustomTheme(theme: PackTheme): void {
+    this.theme = theme;
+    this.applyThemeVars();
+    if (this.stageEl) {
+      this.stageEl.querySelectorAll('.series').forEach((el) => {
+        el.textContent = this.theme.seriesLabel;
+      });
+    }
+  }
+
+  public setPreset(presetId: string): void {
+    const next = PACK_PRESETS.find((p) => p.id === presetId);
+    if (!next) return;
+    this.setCustomPack(next);
+  }
+
+  public setCustomPack(pack: PackPreset): void {
+    this.preset = pack;
+    this.reset(false);
+  }
+
+  public open(): void {
+    if (this.state === 'sealed' && !this.isAutoTearing) {
+      this.animateAutoTear();
+    }
+  }
+
+  public reset(cycleTheme = false): void {
+    this.clearTimers();
+    this.cancelAutoTear();
+    this.cancelSpinLoop();
+    this.dragMode = 'none';
+    this.activePointerId = null;
+    this.isAutoTearing = false;
+    this.tearProgress = 0;
+    this.tearDirection = 'ltr';
+    this.spinRx = 0;
+    this.spinRy = 0;
+    this.targetRx = 0;
+    this.targetRy = 0;
+    this.focusedCardId = null;
+
+    if (cycleTheme) {
+      const idx = PACK_THEMES.findIndex((t) => t.id === this.theme.id);
+      this.theme = PACK_THEMES[(idx + 1) % PACK_THEMES.length];
+    }
+
+    this.cardOrder = [...this.preset.cards].sort(() => Math.random() - 0.5);
+    this.tearPoints = this.generateTearContour();
+    this.setState('sealed');
+    this.render();
+  }
+
+  public destroy(): void {
+    this.clearTimers();
+    this.cancelAutoTear();
+    this.cancelSpinLoop();
+    window.removeEventListener('keydown', this.onKeyDownBound);
+    window.removeEventListener('pointermove', this.onWindowPointerMoveBound);
+    window.removeEventListener('pointerup', this.onWindowPointerUpBound);
+    window.removeEventListener('pointercancel', this.onWindowPointerUpBound);
+    this.confetti.destroy();
+    this.sound.destroy();
+    this.container.innerHTML = '';
+  }
+
+  private setState(next: PackState): void {
+    this.state = next;
+    if (this.stageEl) {
+      this.stageEl.dataset.state = next;
+    }
+    if (this.sceneEl) {
+      this.sceneEl.classList.toggle('flat', next === 'revealed');
+    }
+    this.options.onStateChange?.(next);
+  }
+
+  private clearTimers(): void {
+    for (const id of this.timers) {
+      window.clearTimeout(id);
+    }
+    this.timers = [];
+  }
+
+  private cancelAutoTear(): void {
+    this.isAutoTearing = false;
+    if (this.autoTearRafId !== null) {
+      cancelAnimationFrame(this.autoTearRafId);
+      this.autoTearRafId = null;
+    }
+  }
+
+  private cancelSpinLoop(): void {
+    if (this.spinRafId !== null) {
+      cancelAnimationFrame(this.spinRafId);
+      this.spinRafId = null;
+    }
+  }
+
+  private generateTearContour(): TearPoint[] {
+    const pts: TearPoint[] = [];
+    for (let i = 0; i <= SLICE_COUNT; i++) {
+      const x = Number(((i / SLICE_COUNT) * 100).toFixed(2));
+      const jitter = (Math.sin(i * 2.15 + Math.random() * 1.4) + 1) * 0.5;
+      const y = Number((9.9 + jitter * 2.6 + (i % 2 === 0 ? 0.5 : -0.3)).toFixed(2));
+      pts.push({ x, y });
+    }
+    return pts;
+  }
+
+  private buildPackTextures(): { shadeUri: string; shineUri: string } {
+    // Bottom crumpled scallops SVG
+    const scallops: string[] = [];
+    for (let i = 0; i < 18; i++) {
+      const x0 = i * 5.6;
+      const xMid = x0 + 2.8;
+      const x1 = x0 + 5.8;
+      const yPeak = (87.2 + (i % 3) * 1.1).toFixed(1);
+      scallops.push(
+        `<path d="M${x0.toFixed(1)} 92 Q${xMid.toFixed(1)} ${yPeak} ${x1.toFixed(1)} 92 L${x1.toFixed(1)} 95 L${x0.toFixed(1)} 95 Z" fill="#000" fill-opacity="${(0.08 + (i % 2) * 0.04).toFixed(2)}"/>`
+      );
+    }
+    const shadeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="b"><feGaussianBlur stdDeviation=".45 .3"/></filter></defs><g filter="url(#b)">${scallops.join('')}</g></svg>`;
+
+    // Top-swell vertical specular streaks SVG
+    const bars: string[] = [];
+    for (let i = 0; i < 38; i++) {
+      const x = (3 + i * 2.52 + ((i * 7) % 3) * 0.35).toFixed(2);
+      const w = (0.55 + ((i * 5) % 4) * 0.48).toFixed(2);
+      const h = (3.4 + ((i * 3) % 5) * 1.1).toFixed(2);
+      const op = (0.09 + ((i * 11) % 6) * 0.055).toFixed(2);
+      bars.push(`<rect x="${x}" y="6.8" width="${w}" height="${h}" rx=".4" fill="#fff" fill-opacity="${op}"/>`);
+    }
+    const shineSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="s"><feGaussianBlur stdDeviation=".28 .5"/></filter></defs><g filter="url(#s)">${bars.join('')}</g></svg>`;
+
+    return {
+      shadeUri: `url("data:image/svg+xml,${encodeURIComponent(shadeSvg)}")`,
+      shineUri: `url("data:image/svg+xml,${encodeURIComponent(shineSvg)}")`,
+    };
+  }
+
+  private buildFlowSvg(): string {
+    // Smooth spatial spectrum stops ordered across the tear opening
+    const spectrum: [string, string][] = [
+      ['#e9d5ff', '#a855f7'], // soft violet
+      ['#f5d0fe', '#d946ef'], // orchid
+      ['#fecdd3', '#f43f5e'], // rose
+      ['#fed7aa', '#fb923c'], // warm peach
+      ['#fef08a', '#f59e0b'], // butter gold
+      ['#d9f99d', '#4ade80'], // sunlit lime
+      ['#a7f3d0', '#14b8a6'], // mint aqua
+      ['#bae6fd', '#38bdf8'], // sky cyan
+      ['#c7d2fe', '#6366f1'], // periwinkle
+      ['#e9d5ff', '#9333ea'], // iris
+    ];
+
+    const defs: string[] = [
+      `<filter id="flowHalo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter>`,
+      `<radialGradient id="coreGlow" cx="50%" cy="100%" r="55%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="45%" stop-color="#fef3c7" stop-opacity="0.65"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`,
+      `<linearGradient id="fadeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="26%" stop-color="#fff" stop-opacity="0.9"/><stop offset="88%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+      `<mask id="flowFade"><rect width="360" height="260" fill="url(#fadeGrad)"/></mask>`,
+    ];
+
+    const softBands: string[] = [];
+    const highlightThreads: string[] = [];
+    const total = 20;
+
+    for (let i = 0; i < total; i++) {
+      const t = i / (total - 1);
+      const specIdx = Math.min(spectrum.length - 1, Math.floor(t * spectrum.length));
+      const [c0, c1] = spectrum[specIdx];
+      defs.push(
+        `<linearGradient id="rb${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="28%" stop-color="${c0}" stop-opacity="0.95"/><stop offset="100%" stop-color="${c1}" stop-opacity="0.85"/></linearGradient>`
+      );
+
+      const startX = 96 + t * 168;
+      const spread = (t - 0.5) * 108;
+      const wave = Math.sin(t * Math.PI * 2.2) * 10;
+      const ctrlX1 = startX + spread * 0.24 + wave;
+      const ctrlX2 = startX + spread * 0.68 - wave * 0.8;
+      const endX = startX + spread * 0.96;
+      const archLift = Math.sin(t * Math.PI) * 26;
+      const endY = 74 - archLift;
+      const d = `M${startX.toFixed(1)} 252 C${ctrlX1.toFixed(1)} 188, ${ctrlX2.toFixed(1)} 124, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+
+      const softW = (8.5 + (i % 3) * 2.4).toFixed(1);
+      const thinW = (2.2 + (i % 2) * 1.1).toFixed(1);
+      softBands.push(
+        `<path class="band" d="${d}" fill="none" stroke="url(#rb${i})" stroke-width="${softW}" stroke-linecap="round" opacity="0.56"/>`
+      );
+      highlightThreads.push(
+        `<path class="band-thread" style="--delay:${(i * 0.14).toFixed(2)}s" d="${d}" fill="none" stroke="url(#rb${i})" stroke-width="${thinW}" stroke-linecap="round" opacity="0.88"/>`
+      );
+    }
+
+    const motes: string[] = [];
+    for (let m = 0; m < 12; m++) {
+      const cx = 92 + ((m * 41) % 176);
+      const cy = 62 + ((m * 31) % 138);
+      const r = 3.2 + (m % 3) * 1.4;
+      const d = `M${cx} ${cy - r} L${cx + r * 0.28} ${cy - r * 0.28} L${cx + r} ${cy} L${cx + r * 0.28} ${cy + r * 0.28} L${cx} ${cy + r} L${cx - r * 0.28} ${cy + r * 0.28} L${cx - r} ${cy} L${cx - r * 0.28} ${cy - r * 0.28} Z`;
+      motes.push(
+        `<path class="mote" style="--delay:${(m * 0.18).toFixed(2)}s" d="${d}" fill="#ffffff" opacity="0.92"/>`
+      );
+    }
+
+    return `<svg class="rays" viewBox="0 0 360 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>${defs.join('')}</defs>
+      <g mask="url(#flowFade)">
+        <ellipse cx="180" cy="244" rx="108" ry="38" fill="url(#coreGlow)"/>
+        <g filter="url(#flowHalo)">${softBands.join('')}</g>
+        <g>${highlightThreads.join('')}${motes.join('')}</g>
+      </g>
+    </svg>`;
+  }
+
+  private render(): void {
+    this.container.innerHTML = '';
+
+    const stage = document.createElement('div');
+    stage.className = this.embedded ? 'stage is-embedded' : 'stage';
+    stage.dataset.state = this.state;
+    this.stageEl = stage;
+    this.applyThemeVars();
+
+    const scene = document.createElement('div');
+    scene.className = 'scene';
+    this.sceneEl = scene;
+
+    // Ground studio shadow
+    const ground = document.createElement('div');
+    ground.className = 'ground';
+    this.groundEl = ground;
+    scene.appendChild(ground);
+
+    // 3D Booster Pack
+    const pack = document.createElement('div');
+    pack.className = 'pack';
+    pack.id = 'pack';
+    pack.setAttribute('aria-label', `Interactive 3D ${this.preset.packTitle}`);
+    this.packEl = pack;
+
+    const { shadeUri, shineUri } = this.buildPackTextures();
+    pack.style.setProperty('--shade', shadeUri);
+    pack.style.setProperty('--shine', shineUri);
+
+    // Rainbow light leak inside pouch (Z = -6px, occluded by .skin.front until torn)
+    const flow = document.createElement('div');
+    flow.className = 'flow';
+    flow.id = 'flow';
+    flow.innerHTML = this.buildFlowSvg();
+    this.flowEl = flow;
+    pack.appendChild(flow);
+
+    // Smooth continuous pillow side walls (tapered at top/bottom heat seals)
+    for (const side of ['left', 'right'] as const) {
+      const wall = document.createElement('div');
+      wall.className = `rim-wall ${side}`;
+      pack.appendChild(wall);
+    }
+
+    // Back face (vertical heat-seal fin + blurb + barcode)
+    const backSkin = document.createElement('div');
+    backSkin.className = 'skin back';
+    backSkin.innerHTML = `
+      <div class="fin" aria-hidden="true"></div>
+      <div class="back-top">
+        <span class="mark sm">holo</span>
+        <span class="series">${this.escapeHtml(this.theme.seriesLabel)}</span>
+      </div>
+      <div class="back-mid">
+        <p class="blurb">5 collectible cards<br/>One ultra rare inside</p>
+      </div>
+      <div class="back-foot">
+        <div class="code" aria-label="Barcode">
+          <div class="bars"></div>
+          <span class="code-num">0482 · 120 · HOLO</span>
+        </div>
+      </div>
+    `;
+    pack.appendChild(backSkin);
+
+    // Front face
+    const frontSkin = document.createElement('div');
+    frontSkin.className = 'skin front';
+    frontSkin.innerHTML = `
+      <span class="tag">TEAR HERE ⟶</span>
+      <span class="mark">holo</span>
+      <span class="series">${this.escapeHtml(this.theme.seriesLabel)}</span>
+      <div class="orb">
+        <div class="orb-shade" aria-hidden="true"></div>
+        <div class="orb-body" aria-hidden="true">
+          <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="orbIridescent" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="28%" stop-color="#fef08a"/>
+                <stop offset="58%" stop-color="#f472b6"/>
+                <stop offset="85%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#34d399"/>
+              </radialGradient>
+            </defs>
+            <path d="M90 12 L111 65 L168 86 L111 107 L90 166 L69 107 L12 86 L69 65 Z" fill="url(#orbIridescent)" stroke="rgba(255,255,255,0.92)" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="orb-face" aria-hidden="true">
+          <span class="eye left"><span class="pupil"></span></span>
+          <span class="eye right"><span class="pupil"></span></span>
+          <svg class="smile" viewBox="0 0 40 20"><path d="M8 6 Q20 17 32 6" fill="none" stroke="#18181b" stroke-width="3.6" stroke-linecap="round"/></svg>
+          <svg class="ouch" viewBox="0 0 90 50">
+            <path d="M12 10 L26 18 L12 26" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M78 10 L64 18 L78 26" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M33 36 Q39 30 45 36 Q51 42 57 36" fill="none" stroke="#18181b" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span class="drip"></span>
+        </div>
+      </div>
+      <span class="foot l">${this.escapeHtml(this.preset.packTitle)}</span>
+      <span class="foot r">${this.escapeHtml(this.preset.packSubtitle)}</span>
+    `;
+    this.frontSkinEl = frontSkin;
+    this.pupilEls = Array.from(frontSkin.querySelectorAll('.pupil'));
+    pack.appendChild(frontSkin);
+
+    // Jagged inner foil lip overlay along tear contour
+    const lips = document.createElement('div');
+    lips.className = 'lips';
+    const lip = document.createElement('div');
+    lip.className = 'lip';
+    this.lipEl = lip;
+    lips.appendChild(lip);
+    pack.appendChild(lips);
+
+    // Segmented 12-slice chained kinematic tear flap
+    const flap = document.createElement('div');
+    flap.className = 'flap';
+    flap.id = 'flap';
+    this.flapEl = flap;
+    this.plyEls = [];
+
+    for (let i = 0; i < SLICE_COUNT; i++) {
+      const ply = document.createElement('div');
+      ply.className = 'ply';
+      const x0 = this.tearPoints[i].x;
+      const x1 = this.tearPoints[i + 1].x;
+      const y0 = this.tearPoints[i].y;
+      const y1 = this.tearPoints[i + 1].y;
+
+      const frontPoly = `polygon(${x0}% 0%, ${x1}% 0%, ${x1}% ${y1}%, ${x0}% ${y0}%)`;
+      const foilPoly = `polygon(${(100 - x1).toFixed(2)}% 0%, ${(100 - x0).toFixed(2)}% 0%, ${(100 - x0).toFixed(2)}% ${y0}%, ${(100 - x1).toFixed(2)}% ${y1}%)`;
+
+      ply.innerHTML = `
+        <div class="skin front" style="clip-path: ${frontPoly};">
+          <span class="tag">TEAR HERE ⟶</span>
+          <div class="tone"></div>
+        </div>
+        <div class="skin foil" style="clip-path: ${foilPoly};">
+          <div class="tone"></div>
+        </div>
+      `;
+      flap.appendChild(ply);
+      this.plyEls.push(ply);
+    }
+    pack.appendChild(flap);
+
+    // Oversized top tear hitbox
+    const hitBtn = document.createElement('button');
+    hitBtn.type = 'button';
+    hitBtn.className = 'hit';
+    hitBtn.setAttribute('aria-label', `Tear open ${this.preset.packTitle}`);
+    this.hitBtnEl = hitBtn;
+    pack.appendChild(hitBtn);
+
+    scene.appendChild(pack);
+
+    // Fanned cards container (with focus backdrop inside for clean stacking)
+    const cardsFan = document.createElement('div');
+    cardsFan.className = 'cards-fan';
+    this.cardsFanEl = cardsFan;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'focus-backdrop';
+    backdrop.addEventListener('click', () => this.setFocusedCard(null));
+    this.focusBackdropEl = backdrop;
+    cardsFan.appendChild(backdrop);
+
+    this.renderCards();
+    scene.appendChild(cardsFan);
+
+    stage.appendChild(scene);
+    this.container.appendChild(stage);
+
+    this.bindPackInteractions();
+    this.updateTearVisuals(0);
+  }
+
+  private renderCards(): void {
+    this.cardsFanEl.querySelectorAll('.card').forEach((el) => el.remove());
+    const total = this.cardOrder.length;
+    const mid = (total - 1) / 2;
+
+    this.cardOrder.forEach((card, index) => {
+      const offset = index - mid;
+      const el = document.createElement('article');
+      el.className = `card rarity-${card.rarity}`;
+      el.dataset.cardId = card.id;
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `${card.title} (${RARITY_LABELS[card.rarity]})`);
+
+      el.style.setProperty('--card-i', String(index));
+      el.style.setProperty('--fan-offset', String(offset));
+      el.style.setProperty('--pop-order', String(index));
+      el.style.setProperty('--edge', card.edgeColor);
+      el.style.setProperty('--face-bg', card.frameBg);
+      el.style.setProperty('--text', card.textColor);
+      el.style.setProperty('--win-bg', card.windowBg);
+      el.style.setProperty('--px', '50');
+      el.style.setProperty('--py', '50');
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+      el.style.setProperty('--hyp', '0');
+
+      el.innerHTML = `
+        <div class="slab s1" aria-hidden="true"></div>
+        <div class="slab s2" aria-hidden="true"></div>
+        <div class="slab s3" aria-hidden="true"></div>
+        <div class="face">
+          <div class="win" style="background: var(--win-bg);">
+            <div class="drop" aria-hidden="true"></div>
+            <div class="pop">${card.artworkSvg}</div>
+          </div>
+          <div class="card-meta">
+            <div class="card-head">
+              <span class="name">${this.escapeHtml(card.title)}</span>
+              <span class="type">${this.escapeHtml(card.badge)}</span>
+            </div>
+            <div class="sub">${this.escapeHtml(card.subtitle)}</div>
+            <p class="desc">${this.escapeHtml(card.description)}</p>
+            <div class="rule" aria-hidden="true"></div>
+            <div class="card-foot">
+              <span class="no">${this.escapeHtml(card.number)}</span>
+              <span class="rar">${RARITY_LABELS[card.rarity]}</span>
+            </div>
+          </div>
+          <div class="sunburst" aria-hidden="true"></div>
+          <div class="holo" aria-hidden="true"></div>
+          <div class="glare" aria-hidden="true"></div>
+          <div class="glaze" aria-hidden="true"></div>
+        </div>
+      `;
+
+      this.bindCardInteractions(el, card);
+      this.cardsFanEl.appendChild(el);
+    });
+  }
+
+  private bindPackInteractions(): void {
+    // 1. Pointer hover tilt, specular glint, mascot eye tracking
+    this.stageEl.addEventListener('pointermove', (e: PointerEvent) => {
+      if (this.state !== 'sealed' || this.dragMode !== 'none') return;
+      const rect = this.packEl.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      const nx = Math.max(-1.4, Math.min(1.4, ((e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.6))));
+      const ny = Math.max(-1.4, Math.min(1.4, ((e.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.6))));
+
+      this.targetRx = -ny * 10;
+      this.targetRy = nx * 16;
+      this.ensureSpinLoop();
+
+      this.packEl.style.setProperty('--gx', `${(nx * 14).toFixed(1)}px`);
+      this.packEl.style.setProperty('--gl', `${(0.45 + Math.max(0, -nx) * 0.5).toFixed(2)}`);
+      this.packEl.style.setProperty('--gm', `${(50 + nx * 32).toFixed(1)}`);
+      this.packEl.style.setProperty('--gt', `${(0.45 + (1 - Math.abs(ny) * 0.4) * 0.5).toFixed(2)}`);
+      this.packEl.style.setProperty('--sh', `${Math.round(nx * 28 + ny * 14)}`);
+
+      this.pupilEls.forEach((pupil) => {
+        pupil.style.transform = `translate(${(nx * 3.8).toFixed(1)}px, ${(ny * 2.8).toFixed(1)}px)`;
+      });
+    });
+
+    this.stageEl.addEventListener('pointerleave', () => {
+      if (this.state !== 'sealed' || this.dragMode !== 'none') return;
+      this.targetRx = 0;
+      this.targetRy = 0;
+      this.ensureSpinLoop();
+      this.pupilEls.forEach((pupil) => {
+        pupil.style.transform = 'translate(0px, 0px)';
+      });
+    });
+
+    // 2. Top tear zone: strictly tear-only via window pointer tracking (never spins)
+    this.hitBtnEl.addEventListener('pointerenter', () => {
+      this.packEl.classList.add('tear-hover');
+    });
+
+    this.hitBtnEl.addEventListener('pointerleave', () => {
+      this.packEl.classList.remove('tear-hover');
+    });
+
+    const beginTear = (e: PointerEvent) => {
+      this.cancelAutoTear();
+      this.dragMode = 'tear';
+      this.activePointerId = e.pointerId;
+      this.dragStartX = e.clientX;
+      this.dragStartY = e.clientY;
+      this.dragStartTime = performance.now();
+      this.dragMoved = false;
+      this.targetRx = 0;
+      this.targetRy = 0;
+      this.ensureSpinLoop();
+      this.packEl.classList.add('held', 'hurt');
+      this.setState('tearing');
+    };
+
+    this.hitBtnEl.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (this.isAutoTearing || (this.state !== 'sealed' && this.state !== 'tearing')) return;
+      e.stopPropagation();
+      beginTear(e);
+    });
+
+    // Keyboard tear on top hitbox
+    this.hitBtnEl.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (this.isAutoTearing || this.state !== 'sealed') return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.animateAutoTear();
+      }
+    });
+
+    // Allow starting a horizontal slash from outer margin around the top tear seam
+    this.stageEl.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (this.isAutoTearing || (this.state !== 'sealed' && this.state !== 'tearing')) return;
+      if ((e.target as HTMLElement).closest('.hit, .pack')) return;
+
+      const rect = this.packEl.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const inTopMarginX = e.clientX >= rect.left - 80 && e.clientX <= rect.right + 80;
+      const inTopZoneY = e.clientY >= rect.top - 40 && e.clientY <= rect.top + rect.height * 0.36;
+      if (inTopMarginX && inTopZoneY) {
+        beginTear(e);
+      }
+    });
+
+    // 3. Lower pack body: 3D spin/inspect (top 36% always routes to tear, never spins)
+    this.packEl.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (this.isAutoTearing || (this.state !== 'sealed' && this.state !== 'tearing')) return;
+      if ((e.target as HTMLElement).closest('.hit')) return;
+
+      const rect = this.packEl.getBoundingClientRect();
+      if (e.clientY <= rect.top + rect.height * 0.36) {
+        beginTear(e);
+        return;
+      }
+
+      if (this.state !== 'sealed') return;
+      this.cancelAutoTear();
+      this.dragMode = 'spin';
+      this.activePointerId = e.pointerId;
+      this.dragStartX = e.clientX;
+      this.dragStartY = e.clientY;
+      this.dragStartTime = performance.now();
+      this.dragMoved = false;
+      this.packEl.classList.add('tug');
+    });
+  }
+
+  private handleWindowPointerMove(e: PointerEvent): void {
+    if (e.pointerId !== this.activePointerId) return;
+
+    if (this.dragMode === 'tear') {
+      const dx = e.clientX - this.dragStartX;
+      const dy = e.clientY - this.dragStartY;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= 16) {
+        this.dragMoved = true;
+      }
+
+      if (Math.abs(dx) > 4) {
+        this.tearDirection = dx >= 0 ? 'ltr' : 'rtl';
+      }
+
+      const packWidth = this.packEl.getBoundingClientRect().width || 290;
+      const effectiveSpan = Math.max(Math.abs(dx), dist * 0.85);
+      const progress = Math.max(0, Math.min(1, effectiveSpan / (packWidth * 0.92)));
+      this.updateTearVisuals(progress);
+
+      if (progress > 0.05) {
+        this.sound.playTear(progress, false);
+      }
+
+      if (progress >= TEAR_COMMIT_THRESHOLD) {
+        this.dragMode = 'none';
+        this.activePointerId = null;
+        this.completeTearAndBurst();
+      }
+      return;
+    }
+
+    if (this.dragMode === 'spin') {
+      const dx = e.clientX - this.dragStartX;
+      const dy = e.clientY - this.dragStartY;
+      if (Math.hypot(dx, dy) >= 18) {
+        this.dragMoved = true;
+      }
+      this.targetRy = Math.max(-185, Math.min(185, dx * 0.72));
+      this.targetRx = Math.max(-22, Math.min(22, -dy * 0.25));
+      this.ensureSpinLoop();
+    }
+  }
+
+  private handleWindowPointerUp(e: PointerEvent): void {
+    if (e.pointerId !== this.activePointerId) return;
+
+    if (this.dragMode === 'tear') {
+      this.dragMode = 'none';
+      this.activePointerId = null;
+
+      if (!this.dragMoved || this.tearProgress >= 0.55) {
+        this.animateAutoTear();
+        return;
+      }
+
+      this.packEl.classList.remove('held', 'hurt');
+      this.animateTearSpringBack();
+      return;
+    }
+
+    if (this.dragMode === 'spin') {
+      this.dragMode = 'none';
+      this.activePointerId = null;
+      this.packEl.classList.remove('tug');
+
+      const dist = Math.hypot(e.clientX - this.dragStartX, e.clientY - this.dragStartY);
+      const elapsed = performance.now() - this.dragStartTime;
+      const isTap = !this.dragMoved || (elapsed < 220 && dist < 28);
+
+      this.targetRx = 0;
+      this.targetRy = 0;
+      this.ensureSpinLoop();
+
+      if (isTap) {
+        this.animateAutoTear();
+      }
+    }
+  }
+
+  private ensureSpinLoop(): void {
+    if (this.spinRafId !== null) return;
+    const tick = () => {
+      const ease = this.dragMode === 'spin' ? 0.26 : 0.14;
+      this.spinRx += (this.targetRx - this.spinRx) * ease;
+      this.spinRy += (this.targetRy - this.spinRy) * ease;
+
+      this.packEl.style.setProperty('--rx', `${this.spinRx.toFixed(2)}deg`);
+      this.packEl.style.setProperty('--ry', `${this.spinRy.toFixed(2)}deg`);
+
+      const shadowShift = Math.sin((this.spinRy * Math.PI) / 180) * 18;
+      this.groundEl.style.setProperty('--gsx', `${shadowShift.toFixed(1)}px`);
+
+      if (
+        this.dragMode !== 'spin' &&
+        Math.abs(this.targetRx - this.spinRx) < 0.08 &&
+        Math.abs(this.targetRy - this.spinRy) < 0.08
+      ) {
+        this.spinRx = this.targetRx;
+        this.spinRy = this.targetRy;
+        this.packEl.style.setProperty('--rx', `${this.spinRx.toFixed(2)}deg`);
+        this.packEl.style.setProperty('--ry', `${this.spinRy.toFixed(2)}deg`);
+        this.spinRafId = null;
+        return;
+      }
+
+      this.spinRafId = requestAnimationFrame(tick);
+    };
+    this.spinRafId = requestAnimationFrame(tick);
+  }
+
+  private bindCardInteractions(cardEl: HTMLElement, card: CardItem): void {
+    cardEl.addEventListener('pointermove', (e: PointerEvent) => {
+      if (this.state !== 'revealed') return;
+      const rect = cardEl.getBoundingClientRect();
+      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+
+      const nx = (xPct - 50) / 50;
+      const ny = (yPct - 50) / 50;
+      const hyp = Math.min(1, Math.hypot(nx, ny));
+      const tiltScale = cardEl.classList.contains('is-focused') ? 13 : 17;
+
+      cardEl.style.setProperty('--px', xPct.toFixed(1));
+      cardEl.style.setProperty('--py', yPct.toFixed(1));
+      cardEl.style.setProperty('--rx', `${(-ny * tiltScale).toFixed(2)}deg`);
+      cardEl.style.setProperty('--ry', `${(nx * tiltScale).toFixed(2)}deg`);
+      cardEl.style.setProperty('--hyp', hyp.toFixed(3));
+      cardEl.classList.add('glad');
+    });
+
+    cardEl.addEventListener('pointerleave', () => {
+      cardEl.style.setProperty('--px', '50');
+      cardEl.style.setProperty('--py', '50');
+      cardEl.style.setProperty('--rx', '0deg');
+      cardEl.style.setProperty('--ry', '0deg');
+      cardEl.style.setProperty('--hyp', '0');
+      cardEl.classList.remove('glad');
+    });
+
+    cardEl.addEventListener('click', (e: MouseEvent) => {
+      if (this.state !== 'revealed') return;
+      e.stopPropagation();
+      this.sound.playCardFocus();
+      const nextId = this.focusedCardId === card.id ? null : card.id;
+      this.setFocusedCard(nextId);
+    });
+
+    cardEl.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (this.state !== 'revealed') return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.sound.playCardFocus();
+        const nextId = this.focusedCardId === card.id ? null : card.id;
+        this.setFocusedCard(nextId);
+      }
+    });
+  }
+
+  private setFocusedCard(cardId: string | null): void {
+    this.focusedCardId = cardId;
+    const cardEls = this.cardsFanEl.querySelectorAll<HTMLElement>('.card');
+    cardEls.forEach((el) => {
+      const isMatch = cardId !== null && el.dataset.cardId === cardId;
+      el.classList.toggle('is-focused', isMatch);
+    });
+    this.focusBackdropEl.classList.toggle('is-active', cardId !== null);
+    this.cardsFanEl.classList.toggle('has-focus', cardId !== null);
+
+    const selected = cardId
+      ? this.cardOrder.find((c) => c.id === cardId) ?? null
+      : null;
+    this.options.onCardSelect?.(selected);
+  }
+
+  private updateTearVisuals(progress: number): void {
+    this.tearProgress = progress;
+    this.packEl.style.setProperty('--tear', progress.toFixed(3));
+
+    if (progress <= 0.005) {
+      this.frontSkinEl.style.clipPath = 'none';
+      this.lipEl.style.clipPath = 'polygon(0 0, 0 0, 0 0)';
+      this.lipEl.style.opacity = '0';
+      this.flapEl.classList.remove('on');
+      this.flowEl.style.opacity = '0';
+      this.plyEls.forEach((ply) => {
+        ply.style.opacity = '0';
+        ply.style.transform = '';
+      });
+      return;
+    }
+
+    const activeFloat = progress * SLICE_COUNT;
+    const tornSlices = Math.min(SLICE_COUNT, Math.ceil(activeFloat));
+
+    if (this.tearDirection === 'ltr') {
+      const cutX = Math.min(100, progress * 100);
+      const cutY = this.interpolateTearY(cutX);
+
+      // Cut away torn top-left section of .skin.front along jagged contour
+      const bodyPts: string[] = [`${cutX.toFixed(2)}% 0%`, '100% 0%', '100% 100%', '0% 100%'];
+      for (let i = 0; i < tornSlices; i++) {
+        const pt = this.tearPoints[i];
+        if (pt.x < cutX) {
+          bodyPts.push(`${pt.x}% ${pt.y}%`);
+        }
+      }
+      bodyPts.push(`${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`);
+      this.frontSkinEl.style.clipPath = `polygon(${bodyPts.join(', ')})`;
+
+      // Jagged silver lip band along the torn contour
+      const lipTop: string[] = [];
+      const lipBot: string[] = [];
+      for (let i = 0; i < tornSlices; i++) {
+        const pt = this.tearPoints[i];
+        if (pt.x < cutX) {
+          lipTop.push(`${pt.x}% ${(pt.y - 0.35).toFixed(2)}%`);
+          lipBot.unshift(`${pt.x}% ${(pt.y + 1.05).toFixed(2)}%`);
+        }
+      }
+      lipTop.push(`${cutX.toFixed(2)}% ${(cutY - 0.35).toFixed(2)}%`);
+      lipBot.unshift(`${cutX.toFixed(2)}% ${(cutY + 1.05).toFixed(2)}%`);
+      this.lipEl.style.clipPath = `polygon(${[...lipTop, ...lipBot].join(', ')})`;
+      this.lipEl.style.opacity = '1';
+
+      // Chained kinematic curl on #flap slices (0 is loose left tip, tornSlices-1 is hinge)
+      this.flapEl.classList.add('on');
+      this.flapEl.style.transformOrigin = `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`;
+      this.flapEl.style.transform = `rotateZ(${(progress * 16.5).toFixed(2)}deg) rotateX(${(-progress * 21).toFixed(2)}deg)`;
+
+      this.plyEls.forEach((ply, i) => {
+        if (i >= tornSlices) {
+          ply.style.opacity = '0';
+          return;
+        }
+        ply.style.opacity = '1';
+        // Build chained hinges from frontier (tornSlices-1) back to slice i
+        const parts: string[] = [];
+        for (let k = tornSlices - 1; k >= i; k--) {
+          const hingeX = this.tearPoints[k + 1].x;
+          const dist = Math.max(0, Math.min(1, activeFloat - k));
+          const rotY = (dist * 15.5).toFixed(2);
+          const rotZ = (dist * 1.45).toFixed(2);
+          parts.push(`translateX(${hingeX}%) rotateY(${rotY}deg) rotateZ(${rotZ}deg) translateX(-${hingeX}%)`);
+        }
+        ply.style.transform = parts.join(' ');
+        const foilTone = ply.querySelector<HTMLElement>('.foil .tone');
+        if (foilTone) {
+          foilTone.style.opacity = Math.min(0.32, (tornSlices - i) * 0.032).toFixed(2);
+        }
+      });
+    } else {
+      // Right-to-left tear direction
+      const cutX = Math.max(0, 100 - progress * 100);
+      const cutY = this.interpolateTearY(cutX);
+
+      const bodyPts: string[] = ['0% 0%', `${cutX.toFixed(2)}% 0%`, `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`];
+      for (let i = SLICE_COUNT; i >= 0; i--) {
+        const pt = this.tearPoints[i];
+        if (pt.x > cutX) {
+          bodyPts.push(`${pt.x}% ${pt.y}%`);
+        }
+      }
+      bodyPts.push('100% 100%', '0% 100%');
+      this.frontSkinEl.style.clipPath = `polygon(${bodyPts.join(', ')})`;
+
+      const lipTop: string[] = [`${cutX.toFixed(2)}% ${(cutY - 0.35).toFixed(2)}%`];
+      const lipBot: string[] = [`${cutX.toFixed(2)}% ${(cutY + 1.05).toFixed(2)}%`];
+      for (let i = 0; i <= SLICE_COUNT; i++) {
+        const pt = this.tearPoints[i];
+        if (pt.x > cutX) {
+          lipTop.push(`${pt.x}% ${(pt.y - 0.35).toFixed(2)}%`);
+          lipBot.unshift(`${pt.x}% ${(pt.y + 1.05).toFixed(2)}%`);
+        }
+      }
+      this.lipEl.style.clipPath = `polygon(${[...lipTop, ...lipBot].join(', ')})`;
+      this.lipEl.style.opacity = '1';
+
+      const firstActive = SLICE_COUNT - tornSlices;
+      this.flapEl.classList.add('on');
+      this.flapEl.style.transformOrigin = `${cutX.toFixed(2)}% ${cutY.toFixed(2)}%`;
+      this.flapEl.style.transform = `rotateZ(${(-progress * 16.5).toFixed(2)}deg) rotateX(${(-progress * 21).toFixed(2)}deg)`;
+
+      this.plyEls.forEach((ply, i) => {
+        if (i < firstActive) {
+          ply.style.opacity = '0';
+          return;
+        }
+        ply.style.opacity = '1';
+        const parts: string[] = [];
+        for (let k = firstActive; k <= i; k++) {
+          const hingeX = this.tearPoints[k].x;
+          const dist = Math.max(0, Math.min(1, activeFloat - (SLICE_COUNT - 1 - k)));
+          const rotY = (-dist * 15.5).toFixed(2);
+          const rotZ = (-dist * 1.45).toFixed(2);
+          parts.push(`translateX(${hingeX}%) rotateY(${rotY}deg) rotateZ(${rotZ}deg) translateX(-${hingeX}%)`);
+        }
+        ply.style.transform = parts.join(' ');
+      });
+    }
+
+    // Rainbow light leak emerges softly from the torn opening
+    const revealPct = Math.min(100, progress * 106);
+    const softEdge = Math.max(0, revealPct - 20);
+    const dir = this.tearDirection === 'ltr' ? 'to right' : 'to left';
+    const raysEl = this.flowEl.querySelector<SVGSVGElement>('.rays');
+    if (raysEl) {
+      const horizMask =
+        progress >= 0.96
+          ? 'none'
+          : `linear-gradient(${dir}, #000 ${softEdge.toFixed(1)}%, transparent ${(revealPct + 6).toFixed(1)}%)`;
+      raysEl.style.webkitMaskImage = horizMask;
+      raysEl.style.maskImage = horizMask;
+    }
+    this.flowEl.style.setProperty('--flow-scale', (0.52 + progress * 0.48).toFixed(3));
+    this.flowEl.style.opacity = Math.min(1, progress * 1.35).toFixed(2);
+  }
+
+  private interpolateTearY(xPct: number): number {
+    const seg = Math.min(SLICE_COUNT - 1, Math.max(0, Math.floor((xPct / 100) * SLICE_COUNT)));
+    const a = this.tearPoints[seg];
+    const b = this.tearPoints[seg + 1];
+    const span = b.x - a.x || 1;
+    const t = Math.max(0, Math.min(1, (xPct - a.x) / span));
+    return a.y + (b.y - a.y) * t;
+  }
+
+  private animateAutoTear(): void {
+    if (this.isAutoTearing) return;
+    this.cancelAutoTear();
+    this.isAutoTearing = true;
+    this.setState('tearing');
+    this.packEl.classList.add('held', 'hurt');
+    this.sound.playTear(0.55, true);
+
+    const startProgress = this.tearProgress;
+    const start = performance.now();
+    const duration = Math.max(220, Math.round(520 * (1 - startProgress)));
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const nextProgress = startProgress + (1 - startProgress) * eased;
+      this.updateTearVisuals(nextProgress);
+
+      if (t < 1) {
+        this.autoTearRafId = requestAnimationFrame(tick);
+      } else {
+        this.autoTearRafId = null;
+        this.completeTearAndBurst();
+      }
+    };
+
+    this.autoTearRafId = requestAnimationFrame(tick);
+  }
+
+  private animateTearSpringBack(): void {
+    this.cancelAutoTear();
+    const initial = this.tearProgress;
+    if (initial <= 0.01) {
+      this.updateTearVisuals(0);
+      this.setState('sealed');
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 240;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      this.updateTearVisuals(initial * (1 - t));
+      if (t < 1) {
+        this.autoTearRafId = requestAnimationFrame(tick);
+      } else {
+        this.autoTearRafId = null;
+        this.updateTearVisuals(0);
+        this.setState('sealed');
+      }
+    };
+
+    this.autoTearRafId = requestAnimationFrame(tick);
+  }
+
+  private completeTearAndBurst(): void {
+    this.cancelAutoTear();
+    this.isAutoTearing = false;
+    this.targetRx = 0;
+    this.targetRy = 0;
+    this.ensureSpinLoop();
+    this.updateTearVisuals(1);
+    this.packEl.classList.remove('held');
+    this.setState('burst');
+    this.sound.playBurst();
+
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(18);
+      } catch {
+        // Ignore vibration permission errors
+      }
+    }
+
+    const rect = this.packEl.getBoundingClientRect();
+    this.confetti.burst(rect.left + rect.width / 2, rect.top + rect.height * 0.12, [
+      this.theme.packColor,
+      this.theme.accentColor,
+      '#ff7aa8',
+      '#6be2ff',
+      '#a8ff8a',
+      '#ffffff',
+    ]);
+
+    const revealTimer = window.setTimeout(() => {
+      this.setState('revealed');
+      this.cardOrder.forEach((card, idx) => {
+        const popTimer = window.setTimeout(() => {
+          this.sound.playCardPop(idx, card.rarity);
+        }, idx * 80);
+        this.timers.push(popTimer);
+      });
+    }, 420);
+
+    this.timers.push(revealTimer);
+  }
+
+  private applyThemeVars(): void {
+    if (!this.stageEl) return;
+    this.stageEl.style.setProperty('--pack', this.theme.packColor);
+    this.stageEl.style.setProperty('--pack-accent', this.theme.accentColor);
+    this.stageEl.style.setProperty('--shine-power', this.shineIntensity.toFixed(2));
+  }
+
+  private escapeHtml(raw: string): string {
+    return raw
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+}

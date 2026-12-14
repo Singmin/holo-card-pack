@@ -1,0 +1,45 @@
+{
+  "name": "holo-card-pack",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Zero-dependency interactive 3D holographic foil booster pack & card reveal component (pure CSS 3D + 2D Canvas + Web Audio)",
+  "type": "module",
+  "main": "./dist/holo-card-pack.umd.cjs",
+  "module": "./dist/holo-card-pack.es.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/holo-card-pack.es.js",
+      "require": "./dist/holo-card-pack.umd.cjs"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "build:demo": "vite build",
+    "build": "npm run typecheck && npm run build:lib && npm run build:demo",
+    "preview": "vite preview --outDir dist-demo"
+  },
+  "keywords": [
+    "booster-pack",
+    "holographic",
+    "trading-cards",
+    "css-3d",
+    "gacha",
+    "card-opening",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

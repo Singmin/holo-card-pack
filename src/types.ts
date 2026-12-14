@@ -1,0 +1,46 @@
+export type CardRarity = 'common' | 'rare' | 'holo' | 'ultra';
+
+export type PackState = 'sealed' | 'tearing' | 'burst' | 'revealed';
+
+export interface PackTheme {
+  id: string;
+  name: string;
+  seriesLabel: string;
+  packColor: string;
+  accentColor: string;
+}
+
+export interface CardItem {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  rarity: CardRarity;
+  description: string;
+  edgeColor: string;
+  frameBg: string;
+  textColor: string;
+  windowBg: string;
+  artworkSvg: string;
+}
+
+export interface PackPreset {
+  id: string;
+  name: string;
+  packTitle: string;
+  packSubtitle: string;
+  cards: CardItem[];
+}
+
+export interface HoloPackOptions {
+  themeId?: string;
+  presetId?: string;
+  customPack?: PackPreset;
+  customTheme?: PackTheme;
+  embedded?: boolean;
+  soundEnabled?: boolean;
+  shineIntensity?: number;
+  onStateChange?: (state: PackState) => void;
+  onCardSelect?: (card: CardItem | null) => void;
+}

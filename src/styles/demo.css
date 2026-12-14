@@ -1,0 +1,24 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: -apple-system, 'SF Pro Text', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 90% at 50% 38%, #f3f1ec, var(--bg) 58%, #d8d4cb);
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+}
