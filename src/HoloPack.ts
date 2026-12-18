@@ -737,12 +737,12 @@ export class HoloPack {
     const total = this.cardOrder.length;
     const mid = (total - 1) / 2;
     this.cardsFanEl.style.setProperty(
-      '--fan-step-x',
-      total > 7 ? '0.44' : total > 5 ? '0.50' : '0.69'
+      '--fan-span',
+      String(Math.max(1, total - 1))
     );
     this.cardsFanEl.style.setProperty(
       '--fan-scale',
-      total > 7 ? '0.64' : total > 5 ? '0.67' : '0.74'
+      total > 7 ? '0.80' : total > 5 ? '0.86' : '0.92'
     );
 
     this.cardOrder.forEach((card, index) => {

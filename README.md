@@ -1,16 +1,69 @@
-# Study Card Pack
+<div align="center">
 
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#features--核心特性)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6.svg)](#api-reference--api-参考)
-[![Pure CSS 3D](https://img.shields.io/badge/rendering-Pure%20CSS%203D-ff6b35.svg)](#features--核心特性)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
+<h1>Study Card Pack</h1>
 
-A zero-dependency, interactive **3D holographic foil study card booster pack** and bilingual flashcard library built with **pure CSS 3D + TypeScript + 2D Canvas + Web Audio API**.
+<p>
+  <strong>Zero-dependency interactive 3D holographic foil study card booster pack &amp; bilingual flashcard library</strong><br />
+  零运行依赖的 <strong>3D 铝箔学习卡包抽卡与双语闪卡展示组件库</strong>（Pure CSS 3D · TypeScript · 2D Canvas · Web Audio）
+</p>
 
-零运行依赖的 **3D 铝箔学习卡包抽卡与双语闪卡展示组件库**，基于 **纯 CSS 3D + 原生 TypeScript + 2D Canvas 礼花 + Web Audio 合成音效** 构建，专为词汇记忆、学习盲盒、游戏化复习等场景设计。
+<p>
+  <a href="https://holo-card-pack.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-holo--card--pack.vercel.app-141414?style=flat-square" alt="Live Demo" /></a>
+  <a href="#features--核心特性"><img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" /></a>
+  <a href="#api-reference--api-参考"><img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square" alt="TypeScript 5.7" /></a>
+  <a href="#features--核心特性"><img src="https://img.shields.io/badge/rendering-Pure%20CSS%203D-ff6b35?style=flat-square" alt="Pure CSS 3D" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
+</p>
 
-- **Live Demo / 在线体验**: [https://holo-card-pack.vercel.app](https://holo-card-pack.vercel.app)
-- **Repository / GitHub 仓库**: [https://github.com/Singmin/study-card-pack](https://github.com/Singmin/study-card-pack)
+<p>
+  <a href="https://holo-card-pack.vercel.app"><strong>Live Demo / 在线体验</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Singmin/study-card-pack"><strong>GitHub</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#visual-showcase--视觉预览"><strong>Showcase</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start--快速上手"><strong>Quick Start</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#api-reference--api-参考"><strong>API Reference</strong></a>
+</p>
+
+<br />
+
+<img src="docs/images/cards-showcase.png" width="90%" alt="Study Card Pack — 7-Tier Holographic Vocabulary Cards Showcase" />
+
+<p><sub>7-tier holographic vocabulary cards fanned across the studio stage (N · R · SR · SSR · GR · FA · UR)</sub></p>
+
+</div>
+
+---
+
+## Visual Showcase / 视觉预览
+
+<div align="center">
+
+### 1. Studio-Lit 3D Foil Booster Pack · 棚拍质感 3D 铝箔卡包
+
+<img src="docs/images/pack-sealed.png" width="88%" alt="Sealed 3D holographic foil booster pack with 26-tooth serrated crimp and top HUD" />
+
+<p><sub>26 齿热封锯齿轮廓、立体鼓包腰线与眼神追踪 3D 星星吉祥物；划过或轻点顶部 1/3 撕开卡包，拖拽下半部可 360° 旋转查看背面封口。</sub></p>
+
+<br />
+
+### 2. 180° Flippable Bilingual Study Back · 180° 翻转双语学习背面
+
+<img src="docs/images/study-back.png" width="88%" alt="180-degree flipped bilingual study card back showing pronunciation, translations, mnemonic, synonyms, and mastery meter" />
+
+<p><sub>聚焦单卡后再次点击即可在 3D 空间翻至学习背面：内置 Web Speech 朗读、中英双语例句、词根助记（<code>mnemonic</code>）、近义词标签与 5 格熟练度一键标记。</sub></p>
+
+<br />
+
+### 3. Multiple Layouts &amp; Illustrated Cards · 多版式与原版插画预设
+
+<img src="docs/images/critters-showcase.png" width="88%" alt="Holo Critters illustrated card pack fanned out with layered 3D SVG artwork" />
+
+<p><sub>支持 <code>embossed</code>（浮雕视窗）、<code>editorial</code>（极简瑞士风）、<code>plaque</code>（典藏铭牌）实时热切换，以及带 3D 悬浮 SVG 角色与表情切换的 <code>illustrated</code> 插画预设。</sub></p>
+
+</div>
 
 ---
 
@@ -20,7 +73,7 @@ A zero-dependency, interactive **3D holographic foil study card booster pack** a
 - **Separated Tear & Spin Zones / 撕扯与旋转分区交互**：拖拽（或轻点）卡包顶部 1/3 即可沿锯齿撕口掀起 18 分片金属卷曲撕条并触发彩虹漏光；拖拽卡包下半部分可 360° 自由旋转查看背面封口。
 - **180° Flippable Bilingual Study Back / 180° 翻转双语学习背面**：聚焦单卡后再次点击，即可在 3D 空间翻至背面学习面板，内置 Web Speech API 语音朗读（单词 + 例句）、中英双语例句对照、词根助记（`mnemonic`）、近义词标签（`synonyms`）与 5 格熟练度一键标记（`mastery`）。
 - **4 Switchable Card Layouts / 4 套卡牌版式实时切换**：支持在不重新拆包的情况下原地热切换 `embossed`（3 层水晶视窗浮雕）、`editorial`（极简瑞士风）、`plaque`（典藏铭牌），以及带 3D 悬浮 SVG 角色与表情切换的 `illustrated`（原版插画卡）。
-- **7-Tier Rarity & Live Palette Editor / 7 档稀有度光效与实时调色板**：内置 `n` / `r` / `sr` / `ssr` / `gr` / `fa` / `ur` 七档视觉材质（并保留 `common` / `rare` / `holo` / `ultra` 经典别名），覆盖棉纸哑光、珠光扫光、皇家紫蓝全息、炽焰琥珀星芒、24K 纯金、极光水彩与黑曜石棱镜，支持 `setCardColors()` 与 `shineIntensity`（`0..1`）实时微调。
+- **7-Tier Rarity & Live Palette Editor / 7 档稀有度光效与实时调色板**：内置 `n` / `r` / `sr` / `ssr` / `gr` / `fa` / `ur` 七档视觉材质（并保留 `common` / `rare` / `holo` / `ultra` 经典别名），支持 `setCardColors()` 与 `shineIntensity`（`0..1`）实时微调。
 - **Zero-Dependency & Embeddable / 零依赖可嵌入架构**：输出 ES + UMD 双格式与完整 `.d.ts` 类型声明；支持 `embedded: true` 锚定到任意业务容器，不会污染宿主页面样式。
 
 ---
@@ -68,7 +121,9 @@ The default `vocab` preset (`7-Tier Vocab`) showcases 7 vocabulary cards across 
 
 ---
 
-## Quick Start (Local Demo) / 本地演示
+## Quick Start / 快速上手
+
+### Local Demo / 本地演示
 
 ```bash
 git clone https://github.com/Singmin/study-card-pack.git
@@ -84,11 +139,7 @@ npm run build
 npm run preview
 ```
 
----
-
-## Library Usage / 组件库引入
-
-### Install / 安装
+### Install as a Library / 作为组件库引入
 
 ```bash
 # Once published to npm
@@ -155,7 +206,8 @@ const pack = new StudyCardPack(container, {
 });
 ```
 
-### Vue 3 Example
+<details>
+<summary><strong>Vue 3 Example / Vue 3 集成示例</strong></summary>
 
 ```vue
 <template>
@@ -185,7 +237,10 @@ onBeforeUnmount(() => pack?.destroy());
 </script>
 ```
 
-### React Example
+</details>
+
+<details>
+<summary><strong>React Example / React 集成示例</strong></summary>
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -210,6 +265,8 @@ export function StudyPackStage() {
   return <div ref={hostRef} style={{ width: '100%', height: 600 }} />;
 }
 ```
+
+</details>
 
 ---
 

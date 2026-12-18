@@ -30,7 +30,7 @@
   --rise-step: 58ms;
   --fan-dur: 1050ms;
   --fan-step: 89ms;
-  --ph: min(420px, 58vh, 58svh, 120vw);
+  --ph: min(540px, 68vh, 68svh, 112vw);
   --pw: calc(var(--ph) * 0.69);
   --crimp: calc(var(--ph) * 0.068);
   --tooth: calc(var(--pw) / 26);
@@ -891,6 +891,14 @@
 
 /* ---------- Fanned Cards Container ---------- */
 .cards-fan {
+  --fan-span: 6;
+  --fan-scale: 0.86;
+  --fan-target-w: min(86vw, 1680px);
+  --fan-step-px: clamp(
+    calc(var(--cw) * 0.42),
+    calc((var(--fan-target-w) - var(--cw) * var(--fan-scale)) / var(--fan-span)),
+    calc(var(--cw) * 0.94)
+  );
   position: absolute;
   inset: 0;
   display: flex;
@@ -1014,10 +1022,10 @@
 .stage[data-state='revealed'] .card {
   opacity: 1;
   transform:
-    translateX(calc(var(--fan-offset) * (var(--cw) * var(--fan-step-x, 0.69))))
+    translateX(calc(var(--fan-offset) * var(--fan-step-px)))
     translateY(calc(var(--fan-offset) * var(--fan-offset) * 7px - 10px))
     rotateZ(calc(var(--fan-offset) * 1.9deg))
-    scale(var(--fan-scale, 0.74));
+    scale(var(--fan-scale, 0.86));
   transition:
     transform var(--fan-dur) var(--spring),
     opacity 0.36s ease,
@@ -1037,11 +1045,11 @@
   z-index: 25;
   transition-delay: 0ms;
   transform:
-    translateX(calc(var(--fan-offset) * (var(--cw) * var(--fan-step-x, 0.69))))
+    translateX(calc(var(--fan-offset) * var(--fan-step-px)))
     translateY(calc(var(--fan-offset) * var(--fan-offset) * 7px - 28px))
     translateZ(50px)
     rotateZ(calc(var(--fan-offset) * 0.8deg))
-    scale(calc(var(--fan-scale, 0.74) + 0.1));
+    scale(calc(var(--fan-scale, 0.86) + 0.08));
 }
 
 .stage[data-state='revealed'] .card.is-focused {
@@ -1057,7 +1065,7 @@
   transform:
     translate(-50%, -50%)
     translateZ(110px)
-    scale(1.18)
+    scale(1.12)
     rotateZ(0deg);
 }
 
@@ -2615,6 +2623,38 @@
 .tune-btn.is-active {
   background: var(--ink);
   color: #f7f5f0;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 16px;
+  background: rgb(20 20 20 / 0.12);
+  margin: 0 2px;
+}
+
+.hud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.hud-link:hover {
+  background: var(--ink);
+  color: #f7f5f0;
+}
+
+.hud-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .tune-panel {
