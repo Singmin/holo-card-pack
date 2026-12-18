@@ -7,10 +7,10 @@ export default defineConfig({
     emptyOutDir: true,
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
-      name: 'HoloCardPack',
+      name: 'StudyCardPack',
       formats: ['es', 'umd'],
       fileName: (format) =>
-        format === 'es' ? 'holo-card-pack.es.js' : 'holo-card-pack.umd.cjs',
+        format === 'es' ? 'study-card-pack.es.js' : 'study-card-pack.umd.cjs',
       cssFileName: 'style',
     },
   },

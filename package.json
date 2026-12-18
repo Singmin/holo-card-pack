@@ -1,19 +1,23 @@
 {
-  "name": "holo-card-pack",
+  "name": "study-card-pack",
   "version": "0.1.0",
   "private": false,
-  "description": "Zero-dependency interactive 3D holographic foil booster pack & card reveal component (pure CSS 3D + 2D Canvas + Web Audio)",
+  "description": "Zero-dependency interactive 3D holographic foil study card pack & bilingual flashcard library (pure CSS 3D + TypeScript + Canvas + Web Audio)",
   "type": "module",
-  "main": "./dist/holo-card-pack.umd.cjs",
-  "module": "./dist/holo-card-pack.es.js",
+  "main": "./dist/study-card-pack.umd.cjs",
+  "module": "./dist/study-card-pack.es.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/holo-card-pack.es.js",
-      "require": "./dist/holo-card-pack.umd.cjs"
+      "import": "./dist/study-card-pack.es.js",
+      "require": "./dist/study-card-pack.umd.cjs"
     },
     "./style.css": "./dist/style.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Singmin/study-card-pack.git"
   },
   "files": [
     "dist",
@@ -29,6 +33,10 @@
     "preview": "vite preview --outDir dist-demo"
   },
   "keywords": [
+    "study-cards",
+    "flashcards",
+    "vocabulary",
+    "language-learning",
     "booster-pack",
     "holographic",
     "trading-cards",
